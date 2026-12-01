@@ -14,7 +14,7 @@ description: >-
   xnurta-create-ai-group), or for reading data (use xnurta-query-ads-performance /
   xnurta-query-entity-metadata).
 metadata:
-  version: 1.2.0
+  version: 1.2.1
 ---
 
 # Create campaigns, ad groups and portfolios

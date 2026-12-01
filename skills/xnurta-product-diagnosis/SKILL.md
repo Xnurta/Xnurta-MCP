@@ -13,7 +13,7 @@ description: >-
   or periodic WoW/MoM recaps (use xnurta-weekly-ads-report / xnurta-monthly-ads-report), or
   an SQP audit of share and conversion against the market (use xnurta-sqp-insight).
 metadata:
-  version: 1.2.5
+  version: 1.2.6
 ---
 
 # Product Diagnosis

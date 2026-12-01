@@ -13,7 +13,7 @@ description: >-
   user asks for after the bid audit), or edits with no promo behind them (use xnurta-edit-ads /
   xnurta-edit-ai-group).
 metadata:
-  version: 1.1.0
+  version: 1.1.1
 ---
 
 # Promo Reset

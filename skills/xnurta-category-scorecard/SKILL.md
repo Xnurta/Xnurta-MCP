@@ -6,7 +6,7 @@ description: >-
   the advertised products and propose a scope. Read-only; no whole-store category
   ranking, budget allocation, or advertising edit.
 metadata:
-  version: 1.0.2
+  version: 1.0.3
 ---
 
 # Category Scorecard

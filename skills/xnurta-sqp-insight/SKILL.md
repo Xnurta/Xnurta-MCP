@@ -6,7 +6,7 @@ description: >-
   use ad performance and change history as context when asked. Read-only, no execution
   or budget plan. Use for SQP, market share, search-term drops, and launch traction.
 metadata:
-  version: 1.0.2
+  version: 1.0.3
 ---
 
 # SQP Insight

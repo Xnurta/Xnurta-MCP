@@ -14,7 +14,7 @@ description: >-
   live campaign (use xnurta-edit-ads), or for tagging existing objects
   (use xnurta-manage-sa-labels).
 metadata:
-  version: 1.0.0
+  version: 1.0.1
 ---
 
 # Manage Keyword Lists
