@@ -4,14 +4,15 @@ description: >-
   Create, read, edit and delete keyword lists (corpus) - reusable sets of plain keyword texts
   that AI managed groups and campaigns reference by id instead of repeating the words. Covers
   get_keyword_list, create_keyword_list, update_keyword_list and delete_keyword_list: list
-  metadata and keywords, add or remove keywords, link or unlink products, change visibility
-  (private / public read / public collaborative), and delete with two-phase confirmation. Use
+  metadata and keywords, add or remove keywords, link or unlink products, change visibility,
+  and delete with two-phase confirmation. Use
   when the user wants to build, inspect, extend, trim, share or remove a keyword list, asks
   which lists exist, or asks what is in one. Keyword lists carry no match type and no brand
   flag - those are chosen where the list is used, so applying a list to a campaign or ad group
   belongs to xnurta-create-campaign, and applying one to a managed group's branded / competitor
   / harvest-exclusion settings belongs to xnurta-edit-ai-group. Not for negative keywords on a
-  live campaign (use xnurta-edit-ads).
+  live campaign (use xnurta-edit-ads), or for tagging existing objects
+  (use xnurta-manage-sa-labels).
 metadata:
   version: 1.0.0
 ---

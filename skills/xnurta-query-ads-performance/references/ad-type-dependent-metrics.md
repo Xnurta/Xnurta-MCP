@@ -83,7 +83,9 @@ Not supported: `placement`, `asin`.
 
 ## Restricted by fact entity
 
-### AI metrics - `campaign` only
+### AI metrics - daily `campaign` data
+
+Hourly `campaign` queries and `keywordPlacement` queries carry no usable value for any of the four AI metrics. **Do not test for one shape to find those rows:** the released server returns `0` for `AISpend` / `AISales` and `null` for `AIACOS` / `AIROAS`, `pre` returns `null` for all four (`platform-notes.md` has the by-version table), so `AISpend IS NULL` and `AISpend = 0` each match on one server and miss on the other. Hourly rows are identified by the query that produced them, not by an AI value - and neither shape is a real zero.
 
 | Metric | Meaning |
 |------|------|
@@ -131,7 +133,7 @@ spans ad types where the dimension has no meaning.
 |---|---|
 | Base advertising metrics (`Impressions`, `Clicks`, `Spend`, `Sales`, `ACOS` …) | every ad type - no `campaignType` filter needed |
 | NTB / video / display / vCPM-attribution | restrict `campaignType` to non-SP (`sponsoredBrands`, `sponsoredDisplay`) |
-| AI metrics | `factEntity: "campaign"` only |
+| AI metrics | Use daily `campaign` data |
 | `TopOfSearchIS` | `factEntity: "campaign"` or `"target"` only |
 | ASIN business metrics | `factEntity: "asin"` only, and never joined to an advertising level |
 

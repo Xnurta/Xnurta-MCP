@@ -3,19 +3,19 @@
 Official Skills for use with Xnurta MCP, in two tiers:
 
 - **Required (8)**: core query, managed-group management, and ad-editing capabilities — always install these.
-- **Optional (13)**: two tool-specific skills plus analysis playbooks for reports, product diagnosis, search terms, market data and promotions; install as needed.
+- **Optional (15)**: two tool-specific skills plus analysis playbooks for reports, product diagnosis, search terms, market data and promotions; install as needed.
 
 ## Required Skills
 
 | Skill | Version | MCP Tool | Scope | Purpose |
 |-------|---------|----------|-------|---------|
 | [xnurta-query-ads-performance](xnurta-query-ads-performance/) | 1.4.11 | `get_ads_perf` | `amazon_sa_performance_data:read` | Query ad performance metrics: spend, ACOS, ROAS, trends, rankings, period comparison, hourly (AMS) and keyword × placement breakdowns, plus Vendor ASIN metric semantics (shipped/ordered, distributorView/sellingProgram) |
-| [xnurta-query-entity-metadata](xnurta-query-entity-metadata/) | 1.4.12 | `get_entity_metadata` | `amazon_sa_ads_configuration:read` | Query entity configuration and delivery status, campaign budget usage (remaining budget / budget status / capped time), category and brand targeting IDs, SB and SD creation entities, managed-group schedules, enabled campaign automation-rule types, and rule-mode rule configuration |
+| [xnurta-query-entity-metadata](xnurta-query-entity-metadata/) | 1.4.13 | `get_entity_metadata` | `amazon_sa_ads_configuration:read` | Query entity configuration and delivery status, campaign budget usage (remaining budget / budget status / capped time), category and brand targeting IDs, SB and SD creation entities, managed-group schedules, enabled campaign automation-rule types, and rule-mode rule configuration |
 | [xnurta-query-operation-log](xnurta-query-operation-log/) | 1.3.9 | `get_operation_log` | `amazon_sa_ads_logs:read` | Query operation logs: human and AI bid, budget, and status changes (including the timestamp timezone rules) |
 | [xnurta-create-ai-group](xnurta-create-ai-group/) | 1.2.7 | `create_sd_ai_managed_group` / `save_sp_sb_ai_managed_group` / `save_sp_sb_ai_group_schedule` / `get_ai_group_template` / `get_sp_sb_ai_personality_recommendation` | `amazon_sa_managed_group:write` | Create SP, SB, or SD AI managed groups, optionally from a platform template recommended by campaign purpose, and with an SP/SB schedule |
-| [xnurta-edit-ai-group](xnurta-edit-ai-group/) | 1.2.7 | `edit_sd_ai_managed_group` / `save_sp_sb_ai_managed_group` / `save_sp_sb_ai_group_schedule` / `get_ai_group_template` / `get_sp_sb_ai_personality_recommendation` | `amazon_sa_managed_group:write` | Edit one or multiple AI managed groups, apply templates (recommended by campaign purpose), manage SP/SB schedules |
+| [xnurta-edit-ai-group](xnurta-edit-ai-group/) | 1.2.8 | `edit_sd_ai_managed_group` / `save_sp_sb_ai_managed_group` / `save_sp_sb_ai_group_schedule` / `get_ai_group_template` / `get_sp_sb_ai_personality_recommendation` | `amazon_sa_managed_group:write` | Edit one or multiple AI managed groups, apply templates (recommended by campaign purpose), manage SP/SB schedules |
 | [xnurta-delete-ai-group](xnurta-delete-ai-group/) | 1.0.12 | `delete_ai_managed_group` | `amazon_sa_managed_group_delete:write` | Delete a managed group and release or migrate its campaigns |
-| [xnurta-edit-ads](xnurta-edit-ads/) | 1.3.0 | `batch_update_ads` | `amazon_sa_campaign_edit:write` | Edit campaign budget / state / bidding / portfolio membership, portfolio budgets and dates, campaign name / end date, ad group state / name / default bid, keywords, targets, promoted products and negatives, including keyword-list expansion (31 routes, 15 may need two-phase confirmation) |
+| [xnurta-edit-ads](xnurta-edit-ads/) | 1.3.1 | `batch_update_ads` | `amazon_sa_campaign_edit:write` | Edit campaign budget / state / bidding / portfolio membership, portfolio budgets and dates, campaign name / end date, ad group state / name / default bid, keywords, targets, promoted products and negatives, including keyword-list expansion (31 routes, 15 may need two-phase confirmation) |
 | [xnurta-create-campaign](xnurta-create-campaign/) | 1.2.0 | `create_sp_sb_campaign` / `create_sd_campaign` / `create_sp_ad_group` / `create_sb_ad_group` / `create_sd_ad_group` / `create_portfolio` | `amazon_sa_campaign_create:write` | Create new SP / SB / SD campaigns, add ad groups to existing campaigns, create portfolios |
 
 ## Optional Tool Skills
@@ -23,6 +23,7 @@ Official Skills for use with Xnurta MCP, in two tiers:
 | Skill | Version | MCP Tool | Scope | Purpose |
 |-------|---------|----------|-------|---------|
 | [xnurta-manage-keyword-list](xnurta-manage-keyword-list/) | 1.0.0 | `get_keyword_list` / `create_keyword_list` / `update_keyword_list` / `delete_keyword_list` | `amazon_sa_keywords_list:write` | Manage keyword lists: search, create, edit, share and delete; referenced by ID from campaigns, ad groups and managed groups |
+| [xnurta-manage-sa-labels](xnurta-manage-sa-labels/) | 1.0.0 | `query_labels` / `query_label_resources` / `save_labels` / `delete_labels` / `manage_label_resources` | `amazon_sa_label:write` | Manage labels on campaigns, keywords and ASINs: search and inspect, create manual / rule / automatic labels, edit, move, delete, and attach or detach resources |
 | [xnurta-query-market-data](xnurta-query-market-data/) | 1.0.1 | `get_market_search_perf` / `get_peer_benchmark` | `sqp:read` (SQP / ABA) + `benchmark:read` (peer benchmark) - **two separate scopes**, each with its own menu permission | Weekly SQP / ABA demand, own share and top-3; weekly or monthly brand peer benchmarks. Single store per call |
 
 ## Optional Skills
@@ -42,6 +43,7 @@ Advanced analyses built on the required query Skills — add as needed once thos
 | [xnurta-promo-prep](xnurta-promo-prep/) | 1.0.1 | Promo prep: check stock against event demand, portfolio caps, campaigns already out of budget and managed-group schedules; size the push to the user's event budget; prepare role-matched dated schedules for eligible SP/SB managed groups (Promotion sales boost only for head groups the user confirms; others on Drive growth or kept on Optimize ROAS) and budget / bid / top-of-search raises for the rest, with a product-line summary, preview and change log |
 | [xnurta-promo-monitor](xnurta-promo-monitor/) | 1.0.0 | Promo monitor: on event days, read today's hourly pace and budget usage against a normal day, flag winners about to run out of budget, spend without orders, campaigns over the limit, low stock and today's pauses, and propose small capped moves for the user's current goal; answers "can I pause these targets" and "restocks next week - keep spending?" |
 | [xnurta-promo-reset](xnurta-promo-reset/) | 1.1.0 | Promo reset: find every bid, budget, placement and managed-group setting a person changed for a promotion and its pre-promo value from the operation log, restore all at once or, as the user chooses, suggest restore now / step down over days / customer decides from post-promo performance; or restore from the customer's own uploaded record; then apply with preview and read-back |
+| [xnurta-ai-managed-audit](xnurta-ai-managed-audit/) | 1.0.0 | AI managed-group audit: deterministic grading of managed campaigns against a configurable success standard, plus per-group configuration recommendations |
 
 ## Versions
 
@@ -75,6 +77,7 @@ skills/
 ├── xnurta-edit-ads/                  # required
 ├── xnurta-create-campaign/           # required
 ├── xnurta-manage-keyword-list/       # optional
+├── xnurta-manage-sa-labels/          # optional
 ├── xnurta-query-market-data/         # optional
 ├── xnurta-weekly-ads-report/         # optional
 ├── xnurta-monthly-ads-report/        # optional
@@ -86,7 +89,8 @@ skills/
 ├── xnurta-category-scorecard/        # optional
 ├── xnurta-promo-prep/                # optional
 ├── xnurta-promo-monitor/             # optional
-└── xnurta-promo-reset/               # optional
+├── xnurta-promo-reset/               # optional
+└── xnurta-ai-managed-audit/          # optional
 ```
 
 Each Skill is a self-contained directory with a `SKILL.md` (name / description / metadata.version and methodology) and `references/` (field references, example queries, etc.).

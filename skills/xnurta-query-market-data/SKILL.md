@@ -66,7 +66,9 @@ at most 90 days on both.
 
 **Market search data covers Seller profiles in US, CA, UK, DE, FR, IT, ES and JP only.**
 Anywhere else, or a Vendor profile, has no SQP / ABA data at all - that is a coverage gap, not
-a finding about the store. **Coverage also depends on the tenant being onboarded for this data**:
+a finding about the store. A Seller profile without a valid SP-API authorization (not authorized, or expired)
+is also not supported: the first note says so, so tell the user to authorize SP-API or pick
+another store instead of suggesting a different term or date range. **Coverage also depends on the tenant being onboarded for this data**:
 a Seller profile in a covered marketplace with ad spend can still return zero rows. An empty
 result on its own does not prove which of the two it is - the weeks, the terms or the ASINs asked
 for can also come back empty - so report it as "no data returned; tenant onboarding status to be

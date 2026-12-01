@@ -1,6 +1,6 @@
 # Xnurta MCP Installation Guide
 
-> **🤖 To AI Agents: if you are executing this guide on behalf of a user, "configure MCP" and "install Skills" are one single task.** After the MCP connection is verified, you MUST proceed to install the 8 required Skills (the [`skills/`](../skills/) directory — no need to ask the user), then introduce each of the 4 Skills marked optional in that directory and ask the user whether to install them. Configuring the connection without installing Skills means the task is incomplete.
+> **🤖 To AI Agents: if you are executing this guide on behalf of a user, "configure MCP" and "install Skills" are one single task.** After the MCP connection is verified, you MUST proceed to install the 8 required Skills (the [`skills/`](../skills/) directory — no need to ask the user), then introduce the 15 Skills marked optional in that directory and ask the user whether to install them. Configuring the connection without installing Skills means the task is incomplete.
 
 Four steps: **choose an authorization method → connect and verify MCP → install Skills → start using it**. About 5 minutes in total.
 
@@ -71,7 +71,7 @@ If your client doesn't let the AI configure itself, follow the manual setup belo
 1. Switch to the **Code** tab.
 2. Select **+ → Plugins → Add plugin** next to the prompt box to open the plugin browser.
 3. Under **Marketplaces**, add a repository and enter `Xnurta/Xnurta-MCP`.
-4. Find and install **Xnurta MCP**. The plugin installs the MCP server and all 21 Skills together.
+4. Find and install **Xnurta MCP**. The plugin installs the MCP server and all 23 Skills together.
 
 > **Note:** Claude Code Desktop does not support the `/plugin` command. It is available only in Claude Code CLI; use the desktop plugin browser instead.
 
@@ -81,7 +81,7 @@ If your client doesn't let the AI configure itself, follow the manual setup belo
 2. Select **Add → Add a marketplace** in the upper-right corner.
 3. Enter `Xnurta/Xnurta-MCP` and add the marketplace.
 4. In **Plugins**, find the marketplace you added and install **Xnurta MCP**.
-5. Start a new Codex task. The MCP server and all 21 Skills will be available in the new task.
+5. Start a new Codex task. The MCP server and all 23 Skills will be available in the new task.
 
 > **Note:** ChatGPT Desktop Codex does not support `/plugin` or `/plugins`. `/plugins` is available only in Codex CLI; use Plugins in the left sidebar of the desktop app.
 
@@ -105,7 +105,7 @@ codex
 
 In Codex CLI, enter `/plugins`, select **Xnurta MCP** from the `xnurta` marketplace, install it, and then start a new session.
 
-The plugin installs the MCP server and all 21 Skills together. In Claude Code the plugin signs in with OAuth: the first time a tool is used, it opens the Xnurta sign-in page. In Codex the plugin reads the Token from `XNURTA_TOKEN`; set the environment variable and start a new session. To use an MCP Token in Claude Code, follow the [MCP Token](#mcp-token) setup below instead of the plugin.
+The plugin installs the MCP server and all 23 Skills together. In Claude Code the plugin signs in with OAuth: the first time a tool is used, it opens the Xnurta sign-in page. In Codex the plugin reads the Token from `XNURTA_TOKEN`; set the environment variable and start a new session. To use an MCP Token in Claude Code, follow the [MCP Token](#mcp-token) setup below instead of the plugin.
 
 ### Option 3 · Manual setup
 
@@ -284,14 +284,26 @@ Install from a checkout or ZIP and copy the **entire Skill directory recursively
 - `xnurta-edit-ads` — edit supported live campaign, keyword, target, promoted-product, and negative-targeting settings
 - `xnurta-create-campaign` — create SP, SB, or SD campaigns with ad groups, advertised products, targeting, negative targeting, placements, and optional AMC audiences; add ad groups to existing campaigns of any type; create portfolios
 
-**Optional (6)** — advanced analysis and operational playbooks; add as needed after the required ones (under [`skills/`](../skills/)):
+**Optional tool Skills (3)** — extra MCP tools, each behind its own permission; add the ones the account is licensed for:
+
+- `xnurta-manage-keyword-list` — keyword lists that campaigns, ad groups and managed groups reference by id (`amazon_sa_keywords_list:write`)
+- `xnurta-manage-sa-labels` — labels on campaigns, keywords and ASINs: search, create, edit, move, delete, attach and detach (`amazon_sa_label:write`)
+- `xnurta-query-market-data` — SQP / ABA search-term demand and brand peer benchmarks (`sqp:read` and `benchmark:read`, two separate permissions)
+
+**Optional (12)** — advanced analysis and operational playbooks; add as needed after the required ones (under [`skills/`](../skills/)):
 
 - `xnurta-weekly-ads-report` — weekly ads report
 - `xnurta-monthly-ads-report` — monthly ads report
 - `xnurta-ads-structure-analysis` — ad structure analysis
 - `xnurta-product-diagnosis` — product diagnosis
+- `xnurta-asin-deep-dive` — single-ASIN deep dive
 - `xnurta-search-term-diagnosis` — search-term diagnosis
+- `xnurta-sqp-insight` — SQP / ABA diagnosis for selected terms or ASINs
+- `xnurta-category-scorecard` — category performance against matched brand peer ranges
+- `xnurta-promo-prep` — promotion preparation
+- `xnurta-promo-monitor` — promotion monitoring on event days
 - `xnurta-promo-reset` — post-promotion configuration reset
+- `xnurta-ai-managed-audit` — AI managed-group diagnosis against a configurable success standard
 
 Pick the installation route that matches your assistant:
 
@@ -336,7 +348,7 @@ It follows the Xnurta platform's update cadence — not second-level real-time.
 The available stores depend on your Xnurta account permissions and the scope granted through OAuth or the MCP Token. The final visible scope never exceeds your account permissions.
 
 **Q: Which write operations does this version support?**
-v1.4.1 supports creating, editing, and deleting AI managed groups; creating SP, SB, or SD campaigns and portfolios; and editing campaign budgets, status, SP bidding strategies, placement adjustments, and AMC audience bid adjustments. It also supports keyword and target status and bids, promoted products, and supported negative targeting. Writes directly modify live configuration and take effect immediately, so verify the profile and object, confirm the exact change where required, and read back the result. Using a separate campaign-delete operation is not supported; archiving through a campaign status update is supported.
+v1.4.2 supports creating, editing, and deleting AI managed groups; creating SP, SB, or SD campaigns and portfolios; managing keyword lists and labels; and editing campaign budgets, status, SP bidding strategies, placement adjustments, and AMC audience bid adjustments. It also supports keyword and target status and bids, promoted products, and supported negative targeting. Writes directly modify live configuration and take effect immediately, so verify the profile and object, confirm the exact change where required, and read back the result. Using a separate campaign-delete operation is not supported; archiving through a campaign status update is supported.
 
 **Q: Which managed-group settings are not supported yet?**
 Word-list settings are not supported. Managed-group scheduling is supported for reads and writes (SP/SB only - there is no SD schedule tool). Existing templates can be read and used to create or edit managed groups; creating or editing the reusable template definition itself remains platform-only. RBA rule configuration can now be read (conditions, actions, periods, hour matrices) but cannot be modified through MCP. Action space can be switched from RBA to AI, but still not from AI to RBA.

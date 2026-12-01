@@ -8,7 +8,10 @@ market-wide.
 
 ⚠️ **Only Seller profiles in US, CA, UK, DE, FR, IT, ES and JP have data.** A Vendor profile or
 any other marketplace returns nothing - say it is out of coverage, never that the store has no
-demand.
+demand. A Seller profile without a valid SP-API authorization (not authorized, or expired) is also not
+supported: the first note says so, and any rows come from data already stored for that store. Tell the
+user to authorize SP-API or pick another store, and do not suggest changing the search term or
+widening the dates.
 
 ## Choosing the grain
 

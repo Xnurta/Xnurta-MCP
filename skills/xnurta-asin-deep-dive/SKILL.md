@@ -183,7 +183,7 @@ evidence scope and its own cut-points.
    sales and spend). Two ratios, both available without SellerSprite and **not interchangeable**:
    `TACOS` is ad **spend** over total sales (what the business pays for advertising), while
    ad-sales share is ad-**attributed sales** over `TotalSalesAmount` (how much of the business
-   advertising brings in). Name which one each figure is
+   advertising brings in). Name which one each figure is. **An ASIN-grain `TACOS` counts SP and SD spend only** - SB has no ASIN to attribute to, so the numerator is short a whole ad type while the denominator still counts every sale. It understates by construction, by roughly the brand's SB share, and is not comparable with a store-level TACOS. Say which grain a TACOS is (`xnurta-query-ads-performance` field reference).
 4. **Ad structure** — targeting mix by match type, duplicate bidding, fragmentation and concentration.
    Method and the CPC/CVR/CPA joint rule in [`ad-structure.md`](references/ad-structure.md)
 5. **SB / SD / audiences** — coverage and efficiency by ad type; audience binding is read from

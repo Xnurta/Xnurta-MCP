@@ -2,7 +2,7 @@
 
 Bring Xnurta's advertising capabilities into your own AI agent (Claude, ChatGPT, and more) and make your data part of your workflow — query data, run analyses, and calculate true profitability in plain language, combining your own costs, margins, and goals. After authorization, there is no need to repeatedly sign in to the platform, export spreadsheets, or switch between systems.
 
-The current Xnurta MCP v1.4.1 supports data queries, AI managed-group management, SP/SB/SD campaign and ad group creation, portfolio creation, and live Amazon Sponsored Ads editing. You can create SP, SB, or SD campaigns with ad groups, advertised products, targeting, and placement settings, or add new ad groups to an existing campaign of any type, and create portfolios; update campaign budgets, status, and SP bidding strategies; change portfolio membership, portfolio budgets and flight dates, and ad group state; and manage keywords, targets, promoted products, and negative targeting. Using a separate campaign-delete operation is not supported; archiving a campaign through a status update is supported.
+The current Xnurta MCP v1.4.2 supports data queries, AI managed-group management, SP/SB/SD campaign and ad group creation, portfolio creation, keyword-list and label management, and live Amazon Sponsored Ads editing. You can create SP, SB, or SD campaigns with ad groups, advertised products, targeting, and placement settings, or add new ad groups to an existing campaign of any type, and create portfolios; update campaign budgets, status, and SP bidding strategies; change portfolio membership, portfolio budgets and flight dates, and ad group state; and manage keywords, targets, promoted products, and negative targeting. Using a separate campaign-delete operation is not supported; archiving a campaign through a status update is supported.
 
 ---
 
@@ -79,7 +79,7 @@ Connecting the server is only step one. Complete all of the following:
 3. Read `skills/manifest.json` and compare each installed Skill's local `metadata.version` in its `SKILL.md` frontmatter with the matching manifest version. If a local version is lower, list the outdated Skills and tell the user to update them. Do not report an update when versions match, the Skill is not installed, or its local version cannot be read.
    When installing or updating a Skill, copy and verify the complete directory recursively, including nested resources. A matching SKILL.md version does not prove the installation is complete.
 4. Install the 8 required Skills: the 3 query Skills, `xnurta-create-ai-group`, `xnurta-edit-ai-group`, `xnurta-delete-ai-group`, `xnurta-edit-ads`, and `xnurta-create-campaign`. Install them directly without asking the user.
-5. Introduce the 6 optional Skills (weekly report, monthly report, structure analysis, product diagnosis, search-term diagnosis, and promotion reset), and install only those the user confirms.
+5. Introduce the 15 optional Skills — the 3 tool Skills (keyword lists, SA labels, market data), each behind its own permission, and the 12 analysis and operational playbooks — and install only those the user confirms.
 
 Write the MCP configuration to the correct file for the current client. Config file names vary (`mcp.json`, `.mcp.json`, `mcp_config.json`, `config.toml`, `config.yaml`, etc.); do not confuse them.
 
@@ -93,7 +93,7 @@ A list of your authorized stores means the connection succeeded. For per-client 
 
 ## Skills
 
-MCP Tools determine *what data the AI can get*; Skills determine *how well the AI uses it*. Official Skills come in two tiers:
+MCP Tools determine *what data the AI can get*; Skills determine *how well the AI uses it*. Official Skills come in two tiers — required, and optional (tool Skills plus analysis playbooks):
 
 **Required (8)** — core query, managed-group management, SP campaign creation, and ad-editing capabilities:
 
@@ -107,10 +107,16 @@ MCP Tools determine *what data the AI can get*; Skills determine *how well the A
 | [xnurta-delete-ai-group](skills/xnurta-delete-ai-group/) | `delete_ai_managed_group` | Delete a managed group and release or migrate its campaigns |
 | [xnurta-edit-ads](skills/xnurta-edit-ads/) | `batch_update_ads` | Edit live campaign settings, keyword and target bids/status, promoted products, and negative targeting; protected operations require explicit two-phase confirmation |
 | [xnurta-create-campaign](skills/xnurta-create-campaign/) | `create_sp_sb_campaign` / `create_sd_campaign` / `create_sp_ad_group` / `create_sb_ad_group` / `create_sd_ad_group` / `create_portfolio` | Create SP, SB, or SD campaigns with ad groups, advertised products, automatic/keyword/product targeting, negative targeting, placements, and optional AMC audiences; add ad groups to existing campaigns of any type; create portfolios |
-| [xnurta-query-market-data](skills/xnurta-query-market-data/) | `get_market_search_perf` / `get_peer_benchmark` | Query market and peer data outside the account: SQP / ABA search-term demand, your share and the ABA top 3, plus brand peer benchmarks (P25 / P50 / P75). Needs the `sqp:read` and `benchmark:read` permissions |
-| [xnurta-manage-keyword-list](skills/xnurta-manage-keyword-list/) | `get_keyword_list` / `create_keyword_list` / `update_keyword_list` / `delete_keyword_list` | Create, read, edit and delete keyword lists that campaigns, ad groups and managed groups reference by id |
 
-**Optional (6)** — advanced analysis and operational playbooks; add as needed once the required Skills are installed:
+**Optional tool Skills (3)** — extra MCP tools, each behind its own permission; add the ones the account is licensed for:
+
+| Skill | MCP Tool | Purpose |
+|-------|----------|---------|
+| [xnurta-manage-keyword-list](skills/xnurta-manage-keyword-list/) | `get_keyword_list` / `create_keyword_list` / `update_keyword_list` / `delete_keyword_list` | Create, read, edit and delete keyword lists that campaigns, ad groups and managed groups reference by id |
+| [xnurta-manage-sa-labels](skills/xnurta-manage-sa-labels/) | `query_labels` / `query_label_resources` / `save_labels` / `delete_labels` / `manage_label_resources` | Manage labels on campaigns, keywords and ASINs: search and inspect, create manual / rule / automatic labels, edit, move, delete, and attach or detach resources. Needs the `amazon_sa_label:write` permission |
+| [xnurta-query-market-data](skills/xnurta-query-market-data/) | `get_market_search_perf` / `get_peer_benchmark` | Query market and peer data outside the account: SQP / ABA search-term demand, your share and the ABA top 3, plus brand peer benchmarks (P25 / P50 / P75). Needs the `sqp:read` and `benchmark:read` permissions |
+
+**Optional (12)** — advanced analysis and operational playbooks; add as needed once the required Skills are installed:
 
 | Skill | Purpose |
 |-------|---------|
@@ -125,6 +131,7 @@ MCP Tools determine *what data the AI can get*; Skills determine *how well the A
 | [xnurta-promo-prep](skills/xnurta-promo-prep/) | Promotion preparation: check readiness, size the plan to the event budget, and prepare role-matched managed-group schedules plus confirmed budget, bid, and placement changes |
 | [xnurta-promo-monitor](skills/xnurta-promo-monitor/) | Promotion monitoring: compare hourly delivery with the normal pace, identify budget, efficiency, and inventory risks, and propose small confirmed adjustments |
 | [xnurta-promo-reset](skills/xnurta-promo-reset/) | Promotion reset: recover human changes and pre-promotion values, then restore them all at once or stage the reset by post-promotion performance with preview and read-back |
+| [xnurta-ai-managed-audit](skills/xnurta-ai-managed-audit/) | AI managed-group diagnosis: grade the campaigns in a managed group against a configurable success standard, deterministically, and give per-group configuration recommendations |
 
 **How to install** (either way):
 
@@ -174,7 +181,7 @@ Per-skill versions are in [skills/manifest.json](skills/manifest.json); version 
 1. Switch to the **Code** tab.
 2. Select **+ → Plugins → Add plugin** next to the prompt box to open the plugin browser.
 3. Under **Marketplaces**, add a repository and enter `Xnurta/Xnurta-MCP`.
-4. Find and install **Xnurta MCP**. The plugin installs the MCP server and all 21 Skills together.
+4. Find and install **Xnurta MCP**. The plugin installs the MCP server and all 23 Skills together.
 
 > Claude Code Desktop does not support the `/plugin` command. `/plugin` is for Claude Code CLI only; use the desktop plugin browser instead.
 
@@ -184,7 +191,7 @@ Per-skill versions are in [skills/manifest.json](skills/manifest.json); version 
 2. Select **Add → Add a marketplace** in the upper-right corner.
 3. Enter `Xnurta/Xnurta-MCP` and add the marketplace.
 4. In **Plugins**, find the marketplace you added and install **Xnurta MCP**.
-5. Start a new Codex task. The MCP server and all 21 Skills will be available in the new task.
+5. Start a new Codex task. The MCP server and all 23 Skills will be available in the new task.
 
 > ChatGPT Desktop Codex does not support `/plugin` or `/plugins`. `/plugins` is for Codex CLI only; use Plugins in the left sidebar of the desktop app.
 
@@ -208,7 +215,7 @@ codex
 
 In Codex CLI, enter `/plugins`, select **Xnurta MCP** from the `xnurta` marketplace, install it, and then start a new session.
 
-The plugin installs the MCP server and all 21 Skills together. In Claude Code the plugin signs in with OAuth: the first time a tool is used, it opens the Xnurta sign-in page. In Codex the plugin reads the Token from `XNURTA_TOKEN`. To use an MCP Token in Claude Code, configure MCP manually as described in the [MCP Token setup](docs/installation.md#mcp-token).
+The plugin installs the MCP server and all 23 Skills together. In Claude Code the plugin signs in with OAuth: the first time a tool is used, it opens the Xnurta sign-in page. In Codex the plugin reads the Token from `XNURTA_TOKEN`. To use an MCP Token in Claude Code, configure MCP manually as described in the [MCP Token setup](docs/installation.md#mcp-token).
 
 ### Generic MCP clients
 

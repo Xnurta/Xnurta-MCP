@@ -76,11 +76,11 @@ is the most common explanation offered for a traffic decline and this path canno
 
 ### A traffic collapse still gets a checklist, not a shrug
 
-Work the steps in order, recording the source and the verdict for each. Two of them run on SparkX data alone, so the substitute path narrows the answer even when it cannot close it.
+Work the steps in order, recording the source and the verdict for each. Two of them run on Xnurta data alone, so the substitute path narrows the answer even when it cannot close it.
 
 | Step | Needs | Verdict it can reach |
 |---|---|---|
-| **Stock-out** | SparkX `entity=asin` quantities and cover | Main variants healthy → ruled out. An edge variant out of stock needs its share of sales stated |
+| **Stock-out** | Xnurta `entity=asin` quantities and cover | Main variants healthy → ruled out. An edge variant out of stock needs its share of sales stated |
 | **Ad masking** | Xnurta spend, ad-attributed sales share and total sales across both windows | If spend and ad-attributed share rose before total sales weakened, ads may have covered a decline; this pattern alone does not prove an organic drop |
 | Price | Buy Box price across both windows | Same price → ruled out |
 | Listing suppression | Buy Box ownership and promotion state | Normal → ruled out |

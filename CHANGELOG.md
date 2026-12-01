@@ -2,6 +2,27 @@
 
 This file tracks version changes for Xnurta MCP Skills and the accompanying documentation.
 
+## [1.4.2] - 2026-12-01
+
+### Added
+
+- **`xnurta-manage-sa-labels` `1.0.0`** - the five label tools (`query_labels`, `query_label_resources`, `save_labels`, `delete_labels`, `manage_label_resources`). Search and inspect labels, create manual / rule / automatic ones, rename, change shops, permission or owner, move children, and attach or detach campaigns, keywords and ASINs. **All five sit behind `amazon_sa_label:write`, the two read tools included** - there is no read-only label scope. The scope only decides whether the tools can be called; each label is checked again on its own, and reading needs any one of its shops while writing needs all of them. An operation that would touch more than 200 labels is refused outright, nothing written. Written from the server source; the tools are not on the released server yet, so no behaviour in it has been exercised against a live tenant.
+- **`xnurta-ai-managed-audit` `1.0.0`** - AI managed-group diagnosis: deterministic grading of a group's campaigns against a configurable success standard, with per-group configuration recommendations. A customer can supply their own standard, bound to their account.
+
+### Changed
+
+- **`xnurta-query-entity-metadata` `1.4.12` -> `1.4.13`.** Campaign rows now carry eight flat budget-usage fields that need no parameters (`currentBudgetUsagePercentage`, `remainingBudget`, `budget`, `usageUpdatedTime` and the four `eod*`), so "how much budget is left right now" needs no dates - but **a non-empty `select` that names none of the eight skips the budget-usage lookup entirely**, which is how a store with a budget returns an empty answer. Adds the `campaignLabel` / `keywordLabel` filters with their own limits (page size <= 200, a two-key ordering whitelist, and a skipped metadata lookup), and records that `amazonCampaignId` can be `null` - that means "not assigned yet", not "no such campaign".
+- `xnurta-edit-ai-group` `1.2.7` -> `1.2.8`, `xnurta-edit-ads` `1.3.0` -> `1.3.1`.
+- **Operation log**, corrections to match the server (version unchanged): `placement` is no longer an `idEntity` and is refused with a message naming the replacement; an `idEntity` or `idType` outside the list is refused; `aiGroup` rejects filtering by `actionType`, `operationType`, mixed-`idEntity` `resourceIds`, and `portfolio` / `productLine` resources - **with only `aiGroup` in `entities` the call fails, while a mixed or omitted `entities` silently skips the managed-group half and says so only in `meta.hint`**; and `placementTypes` collapses an omitted `entities` to `["placement"]`.
+- **SQP and market data**, corrections to match the server (versions unchanged): an unauthorized SP-API store returns its stored rows rather than an error; the note splits by `marketOnly`, and a market-only pull's rows are cross-store market data that stay usable; the authorization lookup runs on a short timeout and falls back to `UNKNOWN`, which writes no note - so **a missing note is not an authorized store**.
+- Hourly AI metrics: the unconditional "always 0" / "always null" statements are gone (the sentinel differs by server version), and a reversed filtering instruction is corrected.
+- The four budget metrics being retired - including the budget active-time average - are removed wherever Skills used them; a budget-constrained verdict now rests on `campaignServingStatus_`.
+- Store-level TACOS and ASIN-grain TACOS are separated and labelled, and the ASIN grain is stated to carry **SP and SD only** (SB has no ASIN to attribute to), so it is never presented as the account's ad spend.
+- `xnurta-edit-ads` and `xnurta-ai-managed-audit` main files are English-only again.
+- A Skill checker and a metrics registry now run over the Skill tree in the source repository, and the conflicts they found are resolved.
+- README and the installation guide: 21 -> 23 Skills, and the tiers are now **Required (8) / optional tool Skills (3) / optional (12)** - the previous counts had drifted from the tables they labelled.
+- `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json` and `.codex-plugin/plugin.json` move `v1.4.1` -> `v1.4.2`; `skills/manifest.json` follows.
+
 ## [1.4.1] - 2026-11-26
 
 ### Changed
