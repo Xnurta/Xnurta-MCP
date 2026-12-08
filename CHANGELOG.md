@@ -2,6 +2,27 @@
 
 This file tracks version changes for Xnurta MCP Skills and the accompanying documentation.
 
+## [1.4.3] - 2026-12-08
+
+### Added
+
+- **`get_aba_search_term_rank`** - a standalone ABA search-term tool, documented in **`xnurta-query-market-data` `1.0.2` -> `1.0.5`**: ABA weekly search-term rank and the top-3 clicked ASINs, with the three ways the data can be missing (no row for the week, a rank with no top-3 attached, and a week that is simply absent from the range) kept apart, because they mean different things and only one of them is "no demand". The Skill's `mcp_tools` and permissions follow.
+- **Response self-description.** Successful responses can carry `meta.actions` and failures `recoveryActions`: complete, ready-to-submit follow-up calls. The Skills now say which call produces which, and - just as important - which produce none:
+  - `next` on every paginated read, but **not** on `query_labels` / `query_label_resources` (their paging lives in `data`, not `meta`) and not on `get_market_search_perf`, which truncates rather than paginates.
+  - `split` / `narrow` on `get_operation_log` when the result is incomplete, with the thresholds (a dominant `operationType` at >= 80% over at least 20 ad-log rows) and the fact that a single-entity `split` is still not promised to be pageable.
+  - `alternate` on `get_ads_perf` when a recent daily campaign query comes back empty. **Check it before submitting**: it keeps your `metrics`, `orderBy` and filters, and hourly has no DPV, video or impression-share columns, so resubmitting unchanged fails with `unknown field`. AI metrics are null at hour grain, and rolling hours back up to a day means summing the additive metrics and recomputing every ratio.
+  - `readBack` after a write, pointing at `get_entity_metadata`. Not on `create` / `copy` / `createFromKeywordList`, not on Phase 1 of a two-phase route, not on a failed call (`ambiguous_write` included), and not from the label or keyword-list tools at all. It is **one page**, and on `updateBusinessPlacementBid` / `updateOffAmazonStrategy` its `select` carries no field for what you changed - so following it is not by itself proof.
+  - `recover` only on `profile_out_of_range` and the unauthorized-profile form of `invalid_params`; retry over the **intersection** of what you asked for and what is still authorized, never over the whole authorized list.
+- **`capabilities` and `intentRoutes`** on `get_user_authorized_context`: the tools this connection can actually see, and a plain-language routing table. A tool missing from `capabilities` is unavailable - say so rather than calling it to find out. `intentRoutes.arguments` is a **template** with `<...>` placeholders, the one place the "submit as-is" rule does not apply.
+- **`xnurta-ai-managed-audit` Mode C**: an HTML report output, alongside nine corrections found by running the audit for real.
+
+### Changed
+
+- **The Skill tree was reorganised.** Shared reference text is now generated from one source, so the same rules cannot drift between Skills: `platform-notes.md` is split into nine files (auth and scopes, errors, pagination, dates and time zones, currency and ratios, tool selection, empty and inflated results, common pitfalls, naming), `xnurta-query-entity-metadata`'s field reference into six, and `xnurta-ai-managed-audit`'s reference implementation moved from a fenced block into a `.py` file. `xnurta-product-diagnosis`'s SKILL.md went from 774 lines to 318, the rest moving into references. Reference files that several Skills had been sharing by name but not by content were renamed apart.
+- **Search-term reports are scoped to the ad types you select.** Omitting `queryType` returns the SP/SB set; for SD matched targets, select `sponsoredDisplay` explicitly in a `campaign.campaignType_` filter and omit `queryType` or use `product`.
+- **Every Skill moves up one patch**, so an installed copy is reported as outdated and replaced: `xnurta-query-ads-performance` `1.4.12` -> `1.4.13`, `xnurta-query-entity-metadata` `1.4.13` -> `1.4.14`, `xnurta-query-operation-log` `1.3.10` -> `1.3.11`, `xnurta-create-ai-group` `1.2.8` -> `1.2.9`, `xnurta-edit-ai-group` `1.2.8` -> `1.2.9`, `xnurta-delete-ai-group` `1.0.12` -> `1.0.13`, `xnurta-edit-ads` `1.3.1` -> `1.3.2`, `xnurta-create-campaign` `1.2.1` -> `1.2.2`, `xnurta-manage-keyword-list` `1.0.1` -> `1.0.2`, `xnurta-weekly-ads-report` `1.1.7` -> `1.1.8`, `xnurta-monthly-ads-report` `1.2.5` -> `1.2.6`, `xnurta-ads-structure-analysis` `1.1.8` -> `1.1.9`, `xnurta-product-diagnosis` `1.2.6` -> `1.2.7`, `xnurta-asin-deep-dive` `1.0.1` -> `1.0.2`, `xnurta-search-term-diagnosis` `1.1.0` -> `1.1.1`, `xnurta-sqp-insight` `1.0.3` -> `1.0.4`, `xnurta-category-scorecard` `1.0.3` -> `1.0.4`, `xnurta-promo-prep` `1.0.1` -> `1.0.2`, `xnurta-promo-monitor` `1.0.0` -> `1.0.1`, `xnurta-promo-reset` `1.1.1` -> `1.1.2`, `xnurta-ai-managed-audit` `1.0.0` -> `1.0.1`, `xnurta-manage-sa-labels` `1.0.0` -> `1.0.1`.
+- `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json` and `.codex-plugin/plugin.json` move `v1.4.2` -> `v1.4.3`; `skills/manifest.json` follows.
+
 ## [1.4.2] - 2026-12-01
 
 ### Added

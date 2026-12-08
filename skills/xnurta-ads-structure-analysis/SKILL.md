@@ -10,10 +10,23 @@ description: >-
   xnurta-weekly-ads-report / xnurta-monthly-ads-report / a lighter ad-hoc analysis skill), product-level diagnosis
   (use xnurta-product-diagnosis), or search-term diagnosis (use xnurta-search-term-diagnosis).
 metadata:
-  version: 1.1.8
+  version: 1.1.9
 ---
 
 # Ads Structure Analysis
+
+<!-- shared:tool-availability -->
+## If the Xnurta MCP tools are not in your tool list
+
+The tools come from the connected Xnurta MCP connector (server key `xnurta-ai-mcp`; a host may show them with a prefix, such as `mcp__xnurta-ai-mcp__get_ads_perf`).
+
+1. If `get_ads_perf` is not in your tool list, search the host's tool index for it **once**. A prefixed name counts as found.
+2. Still missing, or a call reports the tool as not found / not available: **stop**. Do not retry with other spellings or prefixes, and do not repeat the search.
+3. Do not work around it: do not read `mcp.json`, plugin folders or host MCP configuration (files or environment variables), do not write your own HTTP or MCP client, and do not set `Authorization` / Bearer / `MCP-Context` headers yourself. The connector injects the credentials.
+4. Ask the user to disconnect and reconnect the Xnurta MCP connector in their connector settings, then start a new session. Do not answer from memory, from earlier sessions or with estimates.
+
+If `get_ads_perf` is there but another tool this skill needs is not, the connector works: the token lacks that tool's scope or the feature is switched off. Name the missing capability and continue with what you have.
+<!-- /shared:tool-availability -->
 
 ## Scope: This Is an Orchestration Skill, Not a New MCP Tool
 
@@ -24,9 +37,22 @@ This skill does **not** map to a single MCP tool of its own — it orchestrates 
 
 > **Dependency — install these two base skills alongside this one:** `xnurta-query-ads-performance`, `xnurta-query-entity-metadata`. Skills install as sibling directories under your current agent's skills root (`.claude/skills/<name>/` for Claude Code; the equivalent root for other agents — see the installation notes in [README](../README.md)), which is exactly what the `../query-.../…` links above (and elsewhere in this doc) resolve against — if a base skill isn't installed there, those links won't resolve and this skill can't run. Install both first.
 
-**Read those two SKILL.md files first** (parameter formats, field-naming rules, the Ratio Metric Display Rule) plus [`references/platform-notes.md`](references/platform-notes.md) (auth flow, error handling, pagination, date-range limits, currency rules). This document only covers logic specific to structural analysis; it doesn't repeat what the base skills already document.
+**Read those two SKILL.md files first** (parameter formats, field-naming rules, the Ratio Metric Display Rule) plus the index [`references/platform-notes.md`](references/platform-notes.md) and the topic file you need (auth flow, error handling, pagination, date-range limits, currency rules). This document only covers logic specific to structural analysis; it doesn't repeat what the base skills already document.
 
 Rewritten against the new tool's conventions from the start — carries forward the same discipline established across `xnurta-weekly-ads-report`/`xnurta-monthly-ads-report`: full `profileIds` resolution rules, currency-aware thresholds, output-language adaptivity, disclosed sampling fallback, and zero-denominator handling.
+
+## Not this skill? Go here
+
+| The user asks | Go to |
+|---|---|
+| A routine weekly or monthly recap | `xnurta-weekly-ads-report` / `xnurta-monthly-ads-report` |
+| Product-level diagnosis | `xnurta-product-diagnosis` |
+| Keyword / search-term diagnosis | `xnurta-search-term-diagnosis` |
+| Why one campaign's ACOS moved (single-campaign root cause) | `xnurta-query-ads-performance` -> `references/example-acos-root-cause-investigation.md` |
+| Budget used or left today, which campaigns are capped and since when | `xnurta-query-entity-metadata` -> `references/budget-usage.md` (flat budget fields on `entity=campaign`, no dates; dates only for out-of-budget timing) |
+| Today so far, spend by hour, which hours convert | `xnurta-query-ads-performance` -> `references/example-hourly-ams.md` |
+| Who changed what, bid / budget / status change history | `xnurta-query-operation-log` |
+| Carrying out a bid, budget, status or negative change | `xnurta-edit-ads` (preview and confirmation first) |
 
 ## Output Language: Always Match the User, Never Hard-Code Chinese or English
 
@@ -36,7 +62,7 @@ language. When calling `get_ads_perf`, also set the `language` parameter (`zh`/`
 the customer's language. **`get_entity_metadata` has no `language` parameter** — it's not in that
 tool's documented parameter list. Localize its enum values using the returned `{field}Text`
 companion fields, or `xnurta-query-entity-metadata`'s own
-[`enum-i18n.md`](../xnurta-query-entity-metadata/references/enum-i18n.md) if a given enum has no
+[`metadata-enum-i18n.md`](../xnurta-query-entity-metadata/references/metadata-enum-i18n.md) if a given enum has no
 `Text` companion. Don't pass `language` to `get_entity_metadata` expecting it to have the same
 effect as on `get_ads_perf`.
 
@@ -104,7 +130,7 @@ Constraints you must respect and disclose:
 - **Campaign level only.** There is no hourly adGroup / target / placement / ASIN data — `timeGranularity: hourly` on any other entity is a hard error. So an hourly breakdown cannot be crossed with `portfolio` or `marketplace` beyond what campaign-level `select` fields give you.
 - **7-day window per call, not 30 or 90.** This breaks the skill's default trailing-30-day window: either narrow to ≤7 days, or split the requested window into contiguous ≤7-day calls and aggregate hour-of-day across all chunks. Call it a **sample** only when you deliberately cover a subset (for example, the latest 14 of 30 days), and disclose that subset. If every day is covered by non-overlapping chunks, describe it as a split full-window query, not sampling.
 - **Averaging**: divide each hour's totals by the number of *days* covered, not the number of rows.
-- **No AI columns.** Hourly campaign data returns the four AI metrics as placeholders with no usable value (`0` or `null` by server version), so an hour-of-day table cannot split AI-managed vs manual spend; leave AI columns out and say so if the user asks.
+- **No AI columns.** Hourly campaign data returns the four AI metrics as placeholders with no usable value (`null`, or `0` from older server versions), so an hour-of-day table cannot split AI-managed vs manual spend; leave AI columns out and say so if the user asks.
 - **Recent hours are provisional, not missing.** Hourly rows appear ~2 hours after the hour ends, but conversions are backfilled onto them afterwards, and **when an hour stops changing is undocumented** — conversions attach to the click hour for as long as the ad type's attribution window runs (7-14 days), so do not quote any single settling figure. Label the trailing hours provisional, say the final window can't be confirmed, and re-pull before treating them as final, rather than reporting a fake evening collapse.
 - **Hour labels are store-local** (the profile's IANA `timezone` from `get_user_authorized_context`, not UTC - see `xnurta-query-ads-performance`'s hourly/AMS example). Say so when you name an hour, and treat a daylight-saving changeover day as ambiguous.
 
@@ -126,7 +152,7 @@ aggressive it should be", not "set 8pm to -40%". When the user wants a specific 
 say plainly that it has to be set in the platform, and offer the AI route as the alternative -
 don't describe an hour matrix you cannot write.
 
-A keyword × placement structural view is also possible (`factEntity: "keywordPlacement"`, SP only, hourly, ≤7 days) — see `xnurta-query-ads-performance`'s hourly/AMS example. Note its four AI metrics are placeholders with no usable value (`0` or `null` by server version), so don't put AI columns in that table.
+A keyword × placement structural view is also possible (`factEntity: "keywordPlacement"`, SP only, hourly, ≤7 days) — see `xnurta-query-ads-performance`'s hourly/AMS example. Note its four AI metrics are placeholders with no usable value (`null`, or `0` from older server versions), so don't put AI columns in that table.
 
 **`campaignTier`** — campaigns ranked by spend and cut into five bands, to see whether efficiency
 changes with campaign size (for example, whether head campaigns are worst or the long tail should be cleaned up). Not a native field: pull
@@ -391,107 +417,14 @@ Amazon's anyway. So:
   asked for, add a separate key for the Amazon id rather than gluing both into one string.
 
 Full convention, including the managed-group and product-ad exceptions:
-[`references/platform-notes.md`](references/platform-notes.md) -> "Naming things in your
+[`references/platform-notes/naming-in-answers.md`](references/platform-notes/naming-in-answers.md) -> "Naming things in your
 answer".
 
-### markdown mode
+### markdown and structured_report modes
 
-```markdown
-# Ads Structure Analysis · {profile_name}
-**Dimension**: {campaignType / marketplace / portfolio / dayOfWeek / hourOfDay / campaignTier}
-**Period**: {dateStart} ~ {dateEnd}
-{If conversion figures for the window are still maturing, or a section is based on a partial sample, note it here}
-
-## 1. Structural share
-
-| Segment | Spend share | Sales share | ACOS | ROAS | CPA |
-|---|---|---|---|---|---|
-| SP | {pct} | {pct} | {acos}% | {roas} | {cpa} |
-| SB | ... | ... | ... | ... | ... |
-| SD | ... | ... | ... | ... | ... |
-
-{Show only when includeTrend=true: weekly ACOS/CPA for each segment, not only the ending snapshot.}
-
-### Weekly segment trend (ACOS / CPA)
-
-| Segment | Week 1 | Week 2 | Week 3 | Week 4 | ... |
-|---|---|---|---|---|---|
-| SP · ACOS | {pct}% | ... | ... | ... | ... |
-| SP · CPA | {value} | ... | ... | ... | ... |
-| SB · ACOS | ... | ... | ... | ... | ... |
-| SB · CPA | ... | ... | ... | ... | ... |
-
-{Call out any material mid-period change instead of letting the ending snapshot average it away.}
-
-## 2. Structural imbalance diagnosis
-
-- **Overinvested / underperforming**: {segment} — {pct} of spend, only {pct} of sales, ACOS {pct} worse than account average
-- **Underinvested / outperforming**: {segment} — ...
-
-{Segments below the 2% spend-share floor: mention briefly as "too small to be structurally significant," don't over-analyze}
-
-{Only when breakdownBy=campaignTier:}
-
-### Campaign tiers (five spend bands)
-
-| Tier | Campaigns | Spend share | ACOS | CPC | CVR | Average order value |
-|---|---|---|---|---|---|---|
-| A (Head) | ... | ... | ... | ... | ... | ... |
-| ... | ... | ... | ... | ... | ... | ... |
-| E (Long tail) | ... | ... | ... | ... | ... | ... |
-
-**Shape**: {flat / head worst / long tail worst / middle worst / indeterminate because fewer than 5 campaigns, fewer than 3 valid tiers, or a tier has at least 2% spend but no sales}; spread {x}pt -> {action}
-{List any tier with spend but no orders separately with tier, spend, and spend share.}
-{If the best and worst valid tiers are each dominated by different campaign purposes at 60% or more of tier spend, state that the gap is mainly about campaign purpose, not campaign size; treat tier shape as context and rerun by purpose.}
-{Show empty or zero-sales tiers as "—" and exclude them from spread and worst-tier classification.}
-**Fragmentation**: campaigns with spend average {n} normalized 30-day clicks; median {n}, P25
-{n}. Over 200: {count} campaigns ({pct}, {spendShare} of spend); 100-200: {count}
-({pct}, {spendShare}); under 100: {count} ({pct}, {spendShare}).
-
-| Campaigns needing more observation (<100 normalized 30-day clicks) | Clicks | Spend |
-|---|---:|---:|
-| ... | ... | ... |
-
-{m} enabled campaigns have zero spend ({pct} of enabled campaigns). Investigate launch date,
-future start date, inventory/eligibility, bid, or budget before recommending archive.
-
-## 3. {Sub-scenario title, when subScenario is present}
-
-{spDeepDive: manual vs auto targeting table; sbNtb: NTB section; weekdayWeekend: weekday vs weekend table}
-
-## 4. Structural recommendations
-
-1. **{action}** {target}
-   - Evidence: {data}
-2. ...
-
----
-_Generated: {timestamp} · Data source: Xnurta MCP · Skill: xnurta-ads-structure-analysis v{version}_
-```
-
-### structured_report mode
-
-```json
-{
-  "dimension": "campaignType",
-  "period": {"start": "...", "end": "..."},
-  "dataFreshnessWarning": null,
-  "segments": [{"segment": "...", "spendShare": ..., "salesShare": ..., "acos": ..., "roas": ..., "cpa": ..., "tooSmallToAnalyze": false}],
-  "trend": null,
-  "imbalances": [{"segment": "...", "type": "overinvested|underinvested", "evidence": "..."}],
-  "subScenario": null,
-  "campaignSample": {"clicksPerCampaign30d": 0, "medianClicks30d": 0, "p25Clicks30d": 0, "buckets": [{"level": "sufficient|limited|observe", "campaigns": 0, "campaignShare": 0, "spendShare": 0}], "observeCampaigns": [{"campaign": "...", "amazonCampaignId": null, "clicks30d": 0, "spend": 0}], "zeroSpendEnabled": 0, "zeroSpendShare": 0},
-  "campaignTier": null,
-  "recommendations": [{"priority": 1, "action": "...", "target": "...", "evidence": "..."}]
-}
-```
-`"campaignTier"` is `null` unless `breakdownBy=campaignTier`; then it is
-`{"tiers": [{"band": "A", "campaigns": 12, "spend": 2140.5, "sales": 8808.6, "spendShare": 0.21, "acos": 24.3, "cpc": 1.12, "cvr": 9.4, "orderValue": 49.1, "valid": true, "invalidReason": null}], "shape": "flat|headWorst|tailWorst|middleWorst|notJudged", "notJudgedReason": null, "functionGap": null, "spreadPp": null, "tailGapPp": null, "fragmentation": {"clicksPerCampaign30d": 0, "medianClicks30d": 0, "p25Clicks30d": 0, "buckets": [{"level": "sufficient|limited|observe", "campaigns": 0, "campaignShare": 0, "spendShare": 0}], "observeCampaigns": [{"campaign": "...", "amazonCampaignId": null, "clicks30d": 0, "spend": 0}], "zeroSpendEnabled": 0, "zeroSpendShare": 0}}`
-- one entry per band A-E, empty bands included with `campaigns: 0` and `valid: false`; `invalidReason` is `empty` (no campaigns) or `zeroSales` (spend but no sales), `null` for a valid band; `functionGap` is `null` unless the best and worst valid bands are each dominated by a different function, then `{"bestBand": "A", "bestFunction": "...", "worstBand": "B", "worstFunction": "...", "source": "campaignType|targetingType|namingConvention"}` (`namingConvention` only after the user confirmed it); `notJudgedReason` is `null` unless `shape` is `notJudged`, then `tooFewCampaigns`, `insufficientValidBands` or `materialZeroSalesBand` (a zero-sales band with 2% or more of spend); undefined
-ratios are `null`, never 0. Units: `acos` and `cvr` in percent (×100, like the tool's own fields), `spendShare`, `campaignShare` and `zeroSpendShare` as fractions, `cpc`, `spend` and `orderValue` in the report's currency. In this mode `segments` holds the same five bands.
-`campaignSample` is populated on every run from Step 2d. When `campaignTier` is also present,
-its `fragmentation` value must be identical to `campaignSample`, not a separately recomputed result.
-`"trend"` is `null` when `includeTrend=false`; otherwise it's `[{"segment": "...", "weekly": [{"weekStart": "...", "acos": ..., "cpa": ...}]}]` — one entry per segment, each with its own array of weekly points.
+Both output templates (the markdown report and the `structured_report` JSON, with the rules for
+each field) are in [`references/output-templates.md`](references/output-templates.md). Read it
+when you write the report, after the data is in.
 
 ## Data Boundaries
 
@@ -525,8 +458,6 @@ Follows the shared error envelope used by both underlying tools (`isError`/`erro
 
 ## Not Covered by This Skill
 
-- Periodic WoW/MoM cadence recaps → `xnurta-weekly-ads-report` / `xnurta-monthly-ads-report`
+The routes for questions this skill does not answer are in "Not this skill? Go here" near the top.
+
 - Creative-type (SBV) breakdown → not currently a queryable capability, see Data Boundaries
-- Product-level diagnosis → `xnurta-product-diagnosis`
-- Keyword/search-term-level diagnosis → `xnurta-search-term-diagnosis` (if installed)
-- Single-campaign root-cause investigation → [ACOS root-cause investigation example](../xnurta-query-ads-performance/references/example-acos-root-cause-investigation.md)

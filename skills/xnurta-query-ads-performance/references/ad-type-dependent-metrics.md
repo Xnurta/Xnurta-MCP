@@ -85,7 +85,7 @@ Not supported: `placement`, `asin`.
 
 ### AI metrics - daily `campaign` data
 
-Hourly `campaign` queries and `keywordPlacement` queries carry no usable value for any of the four AI metrics. **Do not test for one shape to find those rows:** the released server returns `0` for `AISpend` / `AISales` and `null` for `AIACOS` / `AIROAS`, `pre` returns `null` for all four (`platform-notes.md` has the by-version table), so `AISpend IS NULL` and `AISpend = 0` each match on one server and miss on the other. Hourly rows are identified by the query that produced them, not by an AI value - and neither shape is a real zero.
+Hourly `campaign` queries and `keywordPlacement` queries carry no usable value for any of the four AI metrics. **Do not test for one shape to find those rows:** all four now return `null`, while older server versions returned `0` for `AISpend` / `AISales` (see `platform-notes/empty-and-inflated-results.md`), so `AISpend IS NULL` misses those rows in figures saved from an older run. Hourly rows are identified by the query that produced them, not by an AI value - and neither shape is a real zero.
 
 | Metric | Meaning |
 |------|------|

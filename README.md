@@ -114,7 +114,7 @@ MCP Tools determine *what data the AI can get*; Skills determine *how well the A
 |-------|----------|---------|
 | [xnurta-manage-keyword-list](skills/xnurta-manage-keyword-list/) | `get_keyword_list` / `create_keyword_list` / `update_keyword_list` / `delete_keyword_list` | Create, read, edit and delete keyword lists that campaigns, ad groups and managed groups reference by id |
 | [xnurta-manage-sa-labels](skills/xnurta-manage-sa-labels/) | `query_labels` / `query_label_resources` / `save_labels` / `delete_labels` / `manage_label_resources` | Manage labels on campaigns, keywords and ASINs: search and inspect, create manual / rule / automatic labels, edit, move, delete, and attach or detach resources. Needs the `amazon_sa_label:write` permission |
-| [xnurta-query-market-data](skills/xnurta-query-market-data/) | `get_market_search_perf` / `get_peer_benchmark` | Query market and peer data outside the account: SQP / ABA search-term demand, your share and the ABA top 3, plus brand peer benchmarks (P25 / P50 / P75). Needs the `sqp:read` and `benchmark:read` permissions |
+| [xnurta-query-market-data](skills/xnurta-query-market-data/) | `get_market_search_perf` / `get_aba_search_term_rank` / `get_peer_benchmark` | Query market and peer data outside the account: SQP / ABA search-term demand, your share and the ABA top 3, plus brand peer benchmarks (P25 / P50 / P75). Needs the `sqp:read` and `benchmark:read` permissions |
 
 **Optional (12)** — advanced analysis and operational playbooks; add as needed once the required Skills are installed:
 

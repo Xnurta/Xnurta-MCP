@@ -14,10 +14,23 @@ description: >-
   before the event (use xnurta-promo-prep), not for restoring afterwards (use
   xnurta-promo-reset), and not for ordinary days (use xnurta-edit-ads / ad-hoc analysis).
 metadata:
-  version: 1.0.0
+  version: 1.0.1
 ---
 
 # Promo Monitor
+
+<!-- shared:tool-availability -->
+## If the Xnurta MCP tools are not in your tool list
+
+The tools come from the connected Xnurta MCP connector (server key `xnurta-ai-mcp`; a host may show them with a prefix, such as `mcp__xnurta-ai-mcp__get_ads_perf`).
+
+1. If `get_ads_perf` is not in your tool list, search the host's tool index for it **once**. A prefixed name counts as found.
+2. Still missing, or a call reports the tool as not found / not available: **stop**. Do not retry with other spellings or prefixes, and do not repeat the search.
+3. Do not work around it: do not read `mcp.json`, plugin folders or host MCP configuration (files or environment variables), do not write your own HTTP or MCP client, and do not set `Authorization` / Bearer / `MCP-Context` headers yourself. The connector injects the credentials.
+4. Ask the user to disconnect and reconnect the Xnurta MCP connector in their connector settings, then start a new session. Do not answer from memory, from earlier sessions or with estimates.
+
+If `get_ads_perf` is there but another tool this skill needs is not, the connector works: the token lacks that tool's scope or the feature is switched off. Name the missing capability and continue with what you have.
+<!-- /shared:tool-availability -->
 
 ## Scope: an orchestration skill
 
@@ -63,6 +76,16 @@ Auth, error envelopes, pagination, date limits and currency rules are in the bas
 | [`references/example-and-report.md`](references/example-and-report.md) | A full worked conversation; the `structured_report` JSON shape |
 | [`references/html-report.md`](references/html-report.md) | Optional customer-facing HTML report; read only when a downloadable, shareable or print-ready report is needed |
 | [`references/error-handling.md`](references/error-handling.md) | A write is refused, data is missing, or an answer does not fit the normal flow |
+
+## Not this skill? Go here
+
+| The user asks | Go to |
+|---|---|
+| Before the event | `xnurta-promo-prep` |
+| After the event (it restores what this skill changed) | `xnurta-promo-reset` |
+| New campaigns, new keywords, negatives in bulk | `xnurta-create-campaign` / `xnurta-edit-ads` if the user asks |
+| Budget used or left today, which campaigns are capped and since when | `xnurta-query-entity-metadata` -> `references/budget-usage.md` (flat budget fields on `entity=campaign`, no dates; dates only for out-of-budget timing) |
+| A routine weekly report | `xnurta-weekly-ads-report` |
 
 ## Output language
 
@@ -421,8 +444,6 @@ Situation-by-situation handling (a write refused, data missing, an answer that d
 
 ## Not covered
 
-- Before the event - use `xnurta-promo-prep`.
-- After the event - use `xnurta-promo-reset` (it restores what this skill changed).
-- New campaigns, new keywords, negatives in bulk - use `xnurta-create-campaign` /
-  `xnurta-edit-ads` if the user asks.
+The routes for questions this skill does not answer are in "Not this skill? Go here" near the top.
+
 - Sponsored Brands / Display creative, DSP.
