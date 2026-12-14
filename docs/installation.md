@@ -1,6 +1,6 @@
 # Xnurta MCP Installation Guide
 
-> **🤖 To AI Agents: if you are executing this guide on behalf of a user, "configure MCP" and "install Skills" are one single task.** After the MCP connection is verified, you MUST proceed to install the 8 required Skills (the [`skills/`](../skills/) directory — no need to ask the user), then introduce the 15 Skills marked optional in that directory and ask the user whether to install them. Configuring the connection without installing Skills means the task is incomplete.
+> **For AI assistants:** Setup is complete only when the MCP connection has been verified and the applicable required Skills in the [manifest](../skills/manifest.json) are fully installed.
 
 Four steps: **choose an authorization method → connect and verify MCP → install Skills → start using it**. About 5 minutes in total.
 
@@ -10,7 +10,7 @@ Four steps: **choose an authorization method → connect and verify MCP → inst
 
 ## Step 1 · Choose an authorization method
 
-Xnurta MCP supports OAuth and MCP Token authentication. Both methods use the same Server URL and MCP Tools.
+Xnurta MCP supports OAuth and MCP Token authentication. Both methods use the same server URL. The tools and stores you can access depend on your Xnurta account permissions and the access granted to that connection.
 
 ### Option A · OAuth
 
@@ -37,28 +37,21 @@ Both authorization methods use the same MCP Server. Choose based on browser-auth
 
 ### Option 1 · One-message setup (recommended)
 
-In any client whose AI can configure things itself (Claude, ChatGPT Codex, Cursor, etc.), send:
+In any client that can help configure MCP and install Skills, send:
 
 ```text
-Please read the following GitHub repository and follow its instructions to configure Xnurta MCP and install the Skills:
-https://github.com/Xnurta/Xnurta-MCP
-
-Xnurta MCP supports both OAuth and MCP Token authentication.
-Please check which authorization methods the current client supports, briefly explain when each method is appropriate, and ask me to confirm which method to use before starting authorization.
-If I choose OAuth, open the sign-in page when authorization is required so I can complete it.
-When using OAuth, follow the MCP Authorization specification. Before sending any OAuth request, validate the discovered endpoints and all required fields; do not omit or guess protocol parameters.
-
-After the configuration is complete, call get_user_authorized_context to verify the connection.
+Follow the installation guide to configure Xnurta MCP and install the required Skills for this client, as listed in the manifest:
+https://github.com/Xnurta/Xnurta-MCP/blob/main/docs/installation.md
+Use my chosen authorization method. If I haven't chosen one, explain the available options and ask me to choose. If using OAuth, let me authorize it myself.
+Verify the connection with Xnurta's get_user_authorized_context. If you can't complete a step, tell me where you're blocked.
 ```
 
-> **🤖 To AI Agents:** When executing the setup above, write the MCP configuration to the correct config file for your client. Be careful to distinguish between different config file names used by different clients (e.g. `mcp.json`, `.mcp.json`, `mcp_config.json`, `config.toml`, `config.yaml`, etc.) — do not confuse them.
+**For the assistant handling setup:**
 
-The assistant will configure MCP using the method you confirm, complete authorization, verify the connection, and install the required Skills. A list of your authorized stores means the connection succeeded.
-
-- **Claude**: open Claude → switch to the **Code tab** → paste the message above.
-- **ChatGPT Codex**: send the message to Codex directly (it writes to `~/.codex/config.toml`).
-
-If your client doesn't let the AI configure itself, follow the manual setup below.
+1. **Check what this session can do.** Use the user's chosen authorization method. If none was specified, explain the options supported by this client and wait for a choice. If the chosen method is unavailable, explain why; do not silently switch methods.
+2. **Choose an installation route that matches the authorization method.** The Claude Code plugin uses OAuth; the Codex plugin uses an MCP Token from `XNURTA_TOKEN`. If the plugin is incompatible with the chosen method or the session cannot install it, check whether you can configure MCP through the client's settings, configuration file, or supported commands. If neither route can be completed in this session, tell the user exactly which step they need to do.
+3. **Let the user authorize OAuth.** Use the client's built-in flow. Follow the [OAuth request checks](#oauth) when constructing or inspecting requests. Tell the user before opening the sign-in page, then have them sign in, review the requested access, and approve it themselves.
+4. **Verify the connection and the Skills separately.** Call [`get_user_authorized_context`](#verify-the-connection) on the Xnurta connection and check the authorized stores. Confirm that the [required Skills](#step-3--install-skills) are fully installed without reinstalling copies already provided by the plugin. If a new session is needed to load the tools, say what's done and what still needs verification.
 
 ### Option 2 · Plugin installation
 
@@ -109,7 +102,7 @@ The plugin installs the MCP server and all 23 Skills together. In Claude Code th
 
 ### Option 3 · Manual setup
 
-> ⚠️ **Configured ≠ done**: after adding the MCP server, be sure to continue with [Step 3 · Install Skills](#step-3--install-skills). The 8 required Skills govern query accuracy and supported write behavior.
+> **Configured is not the same as installed.** After adding the MCP server, follow [Step 3 · Install Skills](#step-3--install-skills) to check the applicable required Skills.
 
 > **🤖 To AI Agents:** The examples below cover multiple clients, each with a different config file name and format. Pick the one that matches the user's actual client and write to the correct file — do not confuse config files from different clients.
 
@@ -141,12 +134,20 @@ After adding the server, enter `/mcp`, select `xnurta-mcp`, and follow the promp
 
 ##### ChatGPT Codex
 
-```bash
-codex mcp add xnurta-mcp --url https://mcp.xnurta.com/mcp
-codex mcp login xnurta-mcp
+For OAuth, configure the MCP server manually rather than using the Token-based Codex plugin. Add or update this entry in `~/.codex/config.toml` without changing unrelated settings. Do not configure a Bearer Token on this OAuth entry:
+
+```toml
+[mcp_servers.xnurta-mcp]
+url = "https://mcp.xnurta.com/mcp"
 ```
 
-The second command opens the Xnurta sign-in page. Complete authorization and return to Codex.
+Keep configuration separate from authorization: some versions of `codex mcp add` can start OAuth immediately. Use the OAuth flow for the Codex client you are setting up. If its CLI supports `--no-browser`, generate and check the link before opening it:
+
+```bash
+codex mcp login xnurta-mcp --no-browser
+```
+
+Do not assume the desktop app and a separate CLI share configuration or login state. Check that the generated URL meets the OAuth requirements above and contains exactly one `resource` set to `https://mcp.xnurta.com/mcp`. Do not open or rewrite an invalid link. Once it passes, keep the same login process running while the user authorizes, then verify the connection in Codex.
 
 ##### Other MCP clients that support OAuth
 
@@ -254,13 +255,15 @@ Restart Claude Code or Codex after setting a persistent environment variable. Ne
 
 ### Verify the connection
 
-After configuring OAuth or an MCP Token, ask your assistant to call `get_user_authorized_context`:
+After configuring OAuth or an MCP Token, call `get_user_authorized_context` on the **Xnurta MCP** connection. A saved configuration or an installed plugin does not verify the connection. If the tools are not loaded in this session, reload or open a new session as required by the client, then verify:
 
 | Result | Meaning |
 |--------|---------|
-| Returns your userId and authorized profileIds | ✅ Configured successfully |
+| Returns your userId and authorized stores | Connection verified; check that the expected stores are present |
+| Returns an empty list of authorized stores | The connection responded, but no usable stores were verified; check the granted store access |
 | Client prompts you to sign in or authorize | OAuth is not complete; open the page and finish authorization |
-| Returns 401 | OAuth expired or was revoked, or the MCP Token is invalid, expired, disabled, or missing permissions |
+| Returns 401 | Credentials are missing or invalid; check the OAuth connection or MCP Token |
+| Returns 403 | Access was denied; check the error for a missing permission or an account, store, or feature restriction |
 | Timeout | Check your network |
 
 ---
@@ -269,7 +272,9 @@ After configuring OAuth or an MCP Token, ask your assistant to call `get_user_au
 
 Skills live in this repo's [`skills/`](../skills/) directory, in two tiers:
 
-> **To AI agents:** before installing or updating, read [`skills/manifest.json`](../skills/manifest.json) and compare it with the `metadata.version` in each installed Skill's local `SKILL.md`. If a local version is lower, list the outdated Skills and tell the user to update them. Do not repeat this check during normal queries.
+If you are searching in Xnurta Skill Hub, use the **Xnurta Skill Hub official name** in the [README tables](../README.md#skills). The `xnurta-*` IDs below identify the same Skills for GitHub installation.
+
+> **For AI assistants:** Read [`skills/manifest.json`](../skills/manifest.json) before installing or updating. Install applicable entries marked `required: true`; if the manifest groups Skills by `toolFamily`, install the required entries for the families the user needs. Do not reinstall complete copies, and install optional Skills only with the user's approval. Compare local `metadata.version` with the manifest and flag outdated versions. An unreadable file or a matching version alone does not prove the install is complete. Do not repeat this check during normal queries.
 
 Install from a checkout or ZIP and copy the **entire Skill directory recursively**. Do not fetch just `SKILL.md`. Verify that the installed version contains every file from the selected source directory, including nested `references/` and, for any Skill that ships them, `scripts/`. For these MCP-only Skills, explicitly check `xnurta-sqp-insight/references/data-sources.md` and `xnurta-category-scorecard/references/data-contract.md`. Replace the installed directory as a unit on upgrade so old scripts and instructions do not remain active. If any required file is missing, report an incomplete installation and reinstall the complete directory; a successful MCP connection is not successful Skill installation.
 
@@ -288,7 +293,7 @@ Install from a checkout or ZIP and copy the **entire Skill directory recursively
 
 - `xnurta-manage-keyword-list` — keyword lists that campaigns, ad groups and managed groups reference by id (`amazon_sa_keywords_list:write`)
 - `xnurta-manage-sa-labels` — labels on campaigns, keywords and ASINs: search, create, edit, move, delete, attach and detach (`amazon_sa_label:write`)
-- `xnurta-query-market-data` — SQP / ABA search-term demand and brand peer benchmarks (`sqp:read` and `benchmark:read`, two separate permissions)
+- `xnurta-query-market-data` — market search performance uses `sqp:read`, ABA rankings use `amazon_sa_performance_data:read`, and brand peer benchmarks use `benchmark:read`. Each tool can be used independently when authorized.
 
 **Optional (12)** — advanced analysis and operational playbooks; add as needed after the required ones (under [`skills/`](../skills/)):
 
@@ -336,10 +341,13 @@ Four moves: 1) ask the assistant to list your authorized stores → 2) pick a st
 ## FAQ
 
 **Q: Getting 401 Unauthorized?**
-First confirm which authorization method you are using. OAuth users should sign in again and confirm that access has not been revoked. MCP Token users should check whether the Token is complete, active, unexpired, and authorized for the required permissions. OpenClaw users on old versions should upgrade the client first.
+Check that your client is sending valid credentials. For OAuth, check whether the connection has expired or been revoked. For an MCP Token, check that it is configured correctly, complete, active, and unexpired. If you are using an older OpenClaw version, update the client first.
+
+**Q: Getting 403 Forbidden?**
+Read the error message. If it identifies a missing scope, grant that scope to the OAuth connection or MCP Token. If your account cannot access the store or feature, check your Xnurta account permissions; signing in again will not expand them.
 
 **Q: How far back can I query?**
-Roughly the most recent 15 months of performance data and operation logs. Performance data is daily by default; campaign-level hourly (AMS) data is also available, along with an hourly keyword x placement view - both of those hourly queries are capped at a 7-day span.
+Ad performance and operation-log queries can start up to 15 months back. Each daily performance or operation-log request can span up to 90 calendar days, inclusive; split longer ranges into multiple requests. Campaign-level hourly (AMS) performance is available for SP, SB, and SD. Hourly keyword-by-placement performance is SP-only. Both hourly views are capped at 7 calendar days per request.
 
 **Q: Is the data real-time?**
 It follows the Xnurta platform's update cadence — not second-level real-time.
@@ -347,8 +355,10 @@ It follows the Xnurta platform's update cadence — not second-level real-time.
 **Q: Which stores can I query?**
 The available stores depend on your Xnurta account permissions and the scope granted through OAuth or the MCP Token. The final visible scope never exceeds your account permissions.
 
-**Q: Which write operations does this version support?**
-v1.4.3 supports creating, editing, and deleting AI managed groups; creating SP, SB, or SD campaigns and portfolios; managing keyword lists and labels; and editing campaign budgets, status, SP bidding strategies, placement adjustments, and AMC audience bid adjustments. It also supports keyword and target status and bids, promoted products, and supported negative targeting. Writes directly modify live configuration and take effect immediately, so verify the profile and object, confirm the exact change where required, and read back the result. Using a separate campaign-delete operation is not supported; archiving through a campaign status update is supported.
+**Q: Which write operations are supported?**
+Xnurta MCP supports creating, editing, and deleting AI managed groups; creating SP, SB, or SD campaigns and portfolios; managing keyword lists and labels; and editing campaign budgets, status, SP bidding strategies, placement adjustments, and AMC audience bid adjustments. It also supports keyword and target status and bids, promoted products, and supported negative targeting. Writes directly modify live configuration and take effect immediately, so verify the profile and object, confirm the exact change where required, and read back the result. Using a separate campaign-delete operation is not supported; archiving through a campaign status update is supported.
 
-**Q: Which managed-group settings are not supported yet?**
-Word-list settings are not supported. Managed-group scheduling is supported for reads and writes (SP/SB only - there is no SD schedule tool). Existing templates can be read and used to create or edit managed groups; creating or editing the reusable template definition itself remains platform-only. RBA rule configuration can now be read (conditions, actions, periods, hour matrices) but cannot be modified through MCP. Action space can be switched from RBA to AI, but still not from AI to RBA.
+**Q: Which managed-group settings can I manage through MCP?**
+When creating or editing an SP/SB managed group, you can reference existing keyword lists by ID for brand terms, competitor terms, target-harvest exclusions, and negative-targeting exclusions. The list-type fields for the two exclusions are read-only.
+
+Managed-group schedules can be read and written for SP/SB only; there is no SD schedule tool. Existing templates can be read and applied, but reusable template definitions can only be created or edited in the platform. You can read RBA rule conditions, actions, periods, and hourly matrices, but cannot edit rule configuration through MCP. Action space can switch from RBA to AI, but not from AI to RBA.

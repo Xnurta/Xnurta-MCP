@@ -2,7 +2,7 @@
 
 Bring Xnurta's advertising capabilities into your own AI agent (Claude, ChatGPT, and more) and make your data part of your workflow — query data, run analyses, and calculate true profitability in plain language, combining your own costs, margins, and goals. After authorization, there is no need to repeatedly sign in to the platform, export spreadsheets, or switch between systems.
 
-The current Xnurta MCP v1.4.2 supports data queries, AI managed-group management, SP/SB/SD campaign and ad group creation, portfolio creation, keyword-list and label management, and live Amazon Sponsored Ads editing. You can create SP, SB, or SD campaigns with ad groups, advertised products, targeting, and placement settings, or add new ad groups to an existing campaign of any type, and create portfolios; update campaign budgets, status, and SP bidding strategies; change portfolio membership, portfolio budgets and flight dates, and ad group state; and manage keywords, targets, promoted products, and negative targeting. Using a separate campaign-delete operation is not supported; archiving a campaign through a status update is supported.
+Xnurta MCP supports data queries, AI managed-group management, SP/SB/SD campaign and ad group creation, portfolio creation, keyword-list and label management, and live Amazon Sponsored Ads editing. You can create SP, SB, or SD campaigns with ad groups, advertised products, targeting, and placement settings, or add new ad groups to an existing campaign of any type, and create portfolios; update campaign budgets, status, and SP bidding strategies; change portfolio membership, portfolio budgets and flight dates, and ad group state; and manage keywords, targets, promoted products, and negative targeting. Using a separate campaign-delete operation is not supported; archiving a campaign through a status update is supported.
 
 ---
 
@@ -55,39 +55,16 @@ Add the marketplace, then install the plugin. Desktop app users should use the P
 
 ### One-message setup (recommended)
 
-In any client whose AI can configure things itself (Claude, ChatGPT Codex, Cherry Studio, etc.), send:
+In any client that can help configure MCP and install Skills, send:
 
 ```text
-Please read the following GitHub repository and follow its instructions to configure Xnurta MCP and install the Skills:
-https://github.com/Xnurta/Xnurta-MCP
-
-Xnurta MCP supports both OAuth and MCP Token authentication.
-Please check which authorization methods the current client supports, briefly explain when each method is appropriate, and ask me to confirm which method to use before starting authorization.
-If I choose OAuth, open the sign-in page when authorization is required so I can complete it.
-When using OAuth, follow the MCP Authorization specification. Before sending any OAuth request, validate the discovered endpoints and all required fields; do not omit or guess protocol parameters.
-
-After the configuration is complete, call get_user_authorized_context to verify the connection.
+Follow the installation guide to configure Xnurta MCP and install the required Skills for this client, as listed in the manifest:
+https://github.com/Xnurta/Xnurta-MCP/blob/main/docs/installation.md
+Use my chosen authorization method. If I haven't chosen one, explain the available options and ask me to choose. If using OAuth, let me authorize it myself.
+Verify the connection with Xnurta's get_user_authorized_context. If you can't complete a step, tell me where you're blocked.
 ```
 
-<details>
-<summary><strong>Instructions for AI Agents configuring Xnurta MCP</strong></summary>
-
-Connecting the server is only step one. Complete all of the following:
-
-1. Add the MCP server (`https://mcp.xnurta.com/mcp`, Streamable HTTP). Check which authorization methods the client supports, explain when OAuth and MCP Token are appropriate, and ask the user to confirm before configuring it. If OAuth is selected, follow the MCP Authorization specification and validate discovery metadata, endpoints, and every required request field before sending any OAuth request; never omit or guess protocol parameters.
-2. Call `get_user_authorized_context` to verify. A list of authorized stores means success.
-3. Read `skills/manifest.json` and compare each installed Skill's local `metadata.version` in its `SKILL.md` frontmatter with the matching manifest version. If a local version is lower, list the outdated Skills and tell the user to update them. Do not report an update when versions match, the Skill is not installed, or its local version cannot be read.
-   When installing or updating a Skill, copy and verify the complete directory recursively, including nested resources. A matching SKILL.md version does not prove the installation is complete.
-4. Install the 8 required Skills: the 3 query Skills, `xnurta-create-ai-group`, `xnurta-edit-ai-group`, `xnurta-delete-ai-group`, `xnurta-edit-ads`, and `xnurta-create-campaign`. Install them directly without asking the user.
-5. Introduce the 15 optional Skills — the 3 tool Skills (keyword lists, SA labels, market data), each behind its own permission, and the 12 analysis and operational playbooks — and install only those the user confirms.
-
-Write the MCP configuration to the correct file for the current client. Config file names vary (`mcp.json`, `.mcp.json`, `mcp_config.json`, `config.toml`, `config.yaml`, etc.); do not confuse them.
-
-Machine-readable Skills list: `https://raw.githubusercontent.com/Xnurta/Xnurta-MCP/main/skills/manifest.json`. Stopping after connection verification means setup is incomplete.
-
-</details>
-
-A list of your authorized stores means the connection succeeded. For per-client manual setup, verification, and troubleshooting, see the **[Installation Guide →](docs/installation.md)**
+See the [Installation Guide](docs/installation.md#option-1--one-message-setup-recommended) for choosing an installation route, verifying the connection, and checking that the required Skills are installed.
 
 ---
 
@@ -95,43 +72,45 @@ A list of your authorized stores means the connection succeeded. For per-client 
 
 MCP Tools determine *what data the AI can get*; Skills determine *how well the AI uses it*. Official Skills come in two tiers — required, and optional (tool Skills plus analysis playbooks):
 
+Use the **Xnurta Skill Hub official name** to find a Skill in the Hub, and the **GitHub Skill ID** to install it from this repository.
+
 **Required (8)** — core query, managed-group management, SP campaign creation, and ad-editing capabilities:
 
-| Skill | MCP Tool | Purpose |
-|-------|----------|---------|
-| [xnurta-query-ads-performance](skills/xnurta-query-ads-performance/) | `get_ads_perf` | Query ad performance metrics: spend, ACOS, ROAS, trends, rankings, period comparison, plus hourly (AMS) and keyword × placement views |
-| [xnurta-query-entity-metadata](skills/xnurta-query-entity-metadata/) | `get_entity_metadata` | Query entity configuration: campaign / ad group / target / ASIN / managed group names, status, settings, plus managed-group schedules, enabled campaign automation-rule types, and rule-mode rule configuration |
-| [xnurta-query-operation-log](skills/xnurta-query-operation-log/) | `get_operation_log` | Query operation logs: human and AI bid, budget, and status changes |
-| [xnurta-create-ai-group](skills/xnurta-create-ai-group/) | `create_sd_ai_managed_group` / `save_sp_sb_ai_managed_group` / `save_sp_sb_ai_group_schedule` / `get_ai_group_template` | Create SP, SB, or SD AI managed groups, optionally from a platform template and with an SP/SB schedule |
-| [xnurta-edit-ai-group](skills/xnurta-edit-ai-group/) | `edit_sd_ai_managed_group` / `save_sp_sb_ai_managed_group` / `save_sp_sb_ai_group_schedule` / `get_ai_group_template` | Edit one or multiple AI managed groups, apply templates, manage SP/SB schedules |
-| [xnurta-delete-ai-group](skills/xnurta-delete-ai-group/) | `delete_ai_managed_group` | Delete a managed group and release or migrate its campaigns |
-| [xnurta-edit-ads](skills/xnurta-edit-ads/) | `batch_update_ads` | Edit live campaign settings, keyword and target bids/status, promoted products, and negative targeting; protected operations require explicit two-phase confirmation |
-| [xnurta-create-campaign](skills/xnurta-create-campaign/) | `create_sp_sb_campaign` / `create_sd_campaign` / `create_sp_ad_group` / `create_sb_ad_group` / `create_sd_ad_group` / `create_portfolio` | Create SP, SB, or SD campaigns with ad groups, advertised products, automatic/keyword/product targeting, negative targeting, placements, and optional AMC audiences; add ad groups to existing campaigns of any type; create portfolios |
+| Xnurta Skill Hub official name | GitHub Skill ID | MCP Tool | Purpose |
+|-------------------------------|-------|----------|---------|
+| Amazon Ads Performance Query Tool | [xnurta-query-ads-performance](skills/xnurta-query-ads-performance/) | `get_ads_perf` | Query ad performance metrics: spend, ACOS, ROAS, trends, rankings, period comparison, plus hourly (AMS) and keyword × placement views |
+| Amazon Ads Configuration Query Tool | [xnurta-query-entity-metadata](skills/xnurta-query-entity-metadata/) | `get_entity_metadata` | Query entity configuration: campaign / ad group / target / ASIN / managed group names, status, settings, plus managed-group schedules, enabled campaign automation-rule types, and rule-mode rule configuration |
+| Amazon Ads Operation Log Query | [xnurta-query-operation-log](skills/xnurta-query-operation-log/) | `get_operation_log` | Query operation logs: human and AI bid, budget, and status changes |
+| Create AI Managed Group | [xnurta-create-ai-group](skills/xnurta-create-ai-group/) | `create_sd_ai_managed_group` / `save_sp_sb_ai_managed_group` / `save_sp_sb_ai_group_schedule` / `get_ai_group_template` | Create SP, SB, or SD AI managed groups, optionally from a platform template and with an SP/SB schedule |
+| Edit AI Managed Group | [xnurta-edit-ai-group](skills/xnurta-edit-ai-group/) | `edit_sd_ai_managed_group` / `save_sp_sb_ai_managed_group` / `save_sp_sb_ai_group_schedule` / `get_ai_group_template` | Edit one or multiple AI managed groups, apply templates, manage SP/SB schedules |
+| Delete AI Managed Group | [xnurta-delete-ai-group](skills/xnurta-delete-ai-group/) | `delete_ai_managed_group` | Delete a managed group and release or migrate its campaigns |
+| Amazon SA Ads Edit Tool | [xnurta-edit-ads](skills/xnurta-edit-ads/) | `batch_update_ads` | Edit live campaign settings, keyword and target bids/status, promoted products, and negative targeting; protected operations require explicit two-phase confirmation |
+| Amazon SA Campaign Creation | [xnurta-create-campaign](skills/xnurta-create-campaign/) | `create_sp_sb_campaign` / `create_sd_campaign` / `create_sp_ad_group` / `create_sb_ad_group` / `create_sd_ad_group` / `create_portfolio` | Create SP, SB, or SD campaigns with ad groups, advertised products, automatic/keyword/product targeting, negative targeting, placements, and optional AMC audiences; add ad groups to existing campaigns of any type; create portfolios |
 
 **Optional tool Skills (3)** — extra MCP tools, each behind its own permission; add the ones the account is licensed for:
 
-| Skill | MCP Tool | Purpose |
-|-------|----------|---------|
-| [xnurta-manage-keyword-list](skills/xnurta-manage-keyword-list/) | `get_keyword_list` / `create_keyword_list` / `update_keyword_list` / `delete_keyword_list` | Create, read, edit and delete keyword lists that campaigns, ad groups and managed groups reference by id |
-| [xnurta-manage-sa-labels](skills/xnurta-manage-sa-labels/) | `query_labels` / `query_label_resources` / `save_labels` / `delete_labels` / `manage_label_resources` | Manage labels on campaigns, keywords and ASINs: search and inspect, create manual / rule / automatic labels, edit, move, delete, and attach or detach resources. Needs the `amazon_sa_label:write` permission |
-| [xnurta-query-market-data](skills/xnurta-query-market-data/) | `get_market_search_perf` / `get_aba_search_term_rank` / `get_peer_benchmark` | Query market and peer data outside the account: SQP / ABA search-term demand, your share and the ABA top 3, plus brand peer benchmarks (P25 / P50 / P75). Needs the `sqp:read` and `benchmark:read` permissions |
+| Xnurta Skill Hub official name | GitHub Skill ID | MCP Tool | Purpose |
+|-------------------------------|-------|----------|---------|
+| Amazon SA Keyword List Management | [xnurta-manage-keyword-list](skills/xnurta-manage-keyword-list/) | `get_keyword_list` / `create_keyword_list` / `update_keyword_list` / `delete_keyword_list` | Create, read, edit and delete keyword lists that campaigns, ad groups and managed groups reference by id |
+| Amazon SA Label Management | [xnurta-manage-sa-labels](skills/xnurta-manage-sa-labels/) | `query_labels` / `query_label_resources` / `save_labels` / `delete_labels` / `manage_label_resources` | Manage labels on campaigns, keywords and ASINs: search and inspect, create manual / rule / automatic labels, edit, move, delete, and attach or detach resources. Needs the `amazon_sa_label:write` permission |
+| Market and Peer Data Query Tool | [xnurta-query-market-data](skills/xnurta-query-market-data/) | `get_market_search_perf` / `get_aba_search_term_rank` / `get_peer_benchmark` | Permissions are per tool: market search performance uses `sqp:read`, ABA rankings use `amazon_sa_performance_data:read`, and brand peer benchmarks use `benchmark:read`. Missing one scope does not block other authorized queries |
 
 **Optional (12)** — advanced analysis and operational playbooks; add as needed once the required Skills are installed:
 
-| Skill | Purpose |
-|-------|---------|
-| [xnurta-weekly-ads-report](skills/xnurta-weekly-ads-report/) | Weekly ads report: KPI card with WoW comparison, 7-day trend, anomalies, top movers, next-week actions |
-| [xnurta-monthly-ads-report](skills/xnurta-monthly-ads-report/) | Monthly ads report: full-month KPIs (MoM + YoY), structural breakdown, product and keyword analysis |
-| [xnurta-ads-structure-analysis](skills/xnurta-ads-structure-analysis/) | Structure analysis: locate structural mismatches across campaign type / marketplace / portfolio / weekday / hour-of-day dimensions and campaign-size tiers |
-| [xnurta-product-diagnosis](skills/xnurta-product-diagnosis/) | Product diagnosis: ASIN health tiering, variant comparison, keep/optimize/cut recommendations |
-| [xnurta-search-term-diagnosis](skills/xnurta-search-term-diagnosis/) | Search-term diagnosis: classify search terms and surface spend distribution, negative and harvest candidates, and fragmented exact keywords using store-specific thresholds |
-| [xnurta-asin-deep-dive](skills/xnurta-asin-deep-dive/) | ASIN deep dive: for one ASIN or parent ASIN, where the traffic comes from and how concentrated it is, how the advertising is built around it, which variant deserves the budget, stock risk, and what mechanism is driving ACOS - with every figure labelled by the evidence behind it |
-| [xnurta-category-scorecard](skills/xnurta-category-scorecard/) | Performance and matched brand peer ranges for a specified category or confirmed ASIN set; MCP-only, read-only |
-| [xnurta-sqp-insight](skills/xnurta-sqp-insight/) | Targeted SQP and ABA diagnosis for selected terms or ASINs; MCP-only, read-only |
-| [xnurta-promo-prep](skills/xnurta-promo-prep/) | Promotion preparation: check readiness, size the plan to the event budget, and prepare role-matched managed-group schedules plus confirmed budget, bid, and placement changes |
-| [xnurta-promo-monitor](skills/xnurta-promo-monitor/) | Promotion monitoring: compare hourly delivery with the normal pace, identify budget, efficiency, and inventory risks, and propose small confirmed adjustments |
-| [xnurta-promo-reset](skills/xnurta-promo-reset/) | Promotion reset: recover human changes and pre-promotion values, then restore them all at once or stage the reset by post-promotion performance with preview and read-back |
-| [xnurta-ai-managed-audit](skills/xnurta-ai-managed-audit/) | AI managed-group diagnosis: grade the campaigns in a managed group against a configurable success standard, deterministically, and give per-group configuration recommendations |
+| Xnurta Skill Hub official name | GitHub Skill ID | Purpose |
+|-------------------------------|-------|---------|
+| Weekly Ads Report | [xnurta-weekly-ads-report](skills/xnurta-weekly-ads-report/) | Weekly ads report: KPI card with WoW comparison, 7-day trend, anomalies, top movers, next-week actions |
+| Monthly Ads Report | [xnurta-monthly-ads-report](skills/xnurta-monthly-ads-report/) | Monthly ads report: full-month KPIs (MoM + YoY), structural breakdown, product and keyword analysis |
+| Ads Structure Analysis | [xnurta-ads-structure-analysis](skills/xnurta-ads-structure-analysis/) | Structure analysis: locate structural mismatches across campaign type / marketplace / portfolio / weekday / hour-of-day dimensions and campaign-size tiers |
+| Product Diagnosis | [xnurta-product-diagnosis](skills/xnurta-product-diagnosis/) | Product diagnosis: ASIN health tiering, variant comparison, keep/optimize/cut recommendations |
+| Search Term Traffic Diagnosis | [xnurta-search-term-diagnosis](skills/xnurta-search-term-diagnosis/) | Search-term diagnosis: classify search terms and surface spend distribution, negative and harvest candidates, and fragmented exact keywords using store-specific thresholds |
+| ASIN Deep Dive | [xnurta-asin-deep-dive](skills/xnurta-asin-deep-dive/) | ASIN deep dive: for one ASIN or parent ASIN, where the traffic comes from and how concentrated it is, how the advertising is built around it, which variant deserves the budget, stock risk, and what mechanism is driving ACOS - with every figure labelled by the evidence behind it |
+| Category Scorecard | [xnurta-category-scorecard](skills/xnurta-category-scorecard/) | Performance and matched brand peer ranges for a specified category or confirmed ASIN set; MCP-only, read-only |
+| SQP Insight | [xnurta-sqp-insight](skills/xnurta-sqp-insight/) | Targeted SQP and ABA diagnosis for selected terms or ASINs; MCP-only, read-only |
+| Promo Prep | [xnurta-promo-prep](skills/xnurta-promo-prep/) | Promotion preparation: check readiness, size the plan to the event budget, and prepare role-matched managed-group schedules plus confirmed budget, bid, and placement changes |
+| Promo Monitor | [xnurta-promo-monitor](skills/xnurta-promo-monitor/) | Promotion monitoring: compare hourly delivery with the normal pace, identify budget, efficiency, and inventory risks, and propose small confirmed adjustments |
+| Promo Adjustment Reset | [xnurta-promo-reset](skills/xnurta-promo-reset/) | Promotion reset: recover human changes and pre-promotion values, then restore them all at once or stage the reset by post-promotion performance with preview and read-back |
+| AI Managed Group Diagnosis | [xnurta-ai-managed-audit](skills/xnurta-ai-managed-audit/) | AI managed-group diagnosis: grade the campaigns in a managed group against a configurable success standard, deterministically, and give per-group configuration recommendations |
 
 **How to install** (either way):
 
@@ -163,9 +142,10 @@ Per-skill versions are in [skills/manifest.json](skills/manifest.json); version 
 
 - **Writes take effect immediately**: managed-group and ad-entity writes directly change live configuration. Grant write or delete access only to trusted users; verify the profile, object, and exact change, obtain explicit confirmation where required, and read back the result.
 - **Write scope**: the current version manages AI managed groups, creates SP/SB/SD campaigns and portfolios, and edits supported ad entities. Campaign budget, status, SP bidding strategy, placement adjustments, and AMC audience bid adjustments can be edited, including archiving through a status update. Using a separate campaign-delete operation is not supported.
-- **Not supported yet**: word-list settings; creating or editing reusable template definitions; modifying RBA rule configuration (**reading it is supported**). Existing templates can be read and used to create or edit managed groups. Managed-group scheduling is now supported for SP/SB only. Action space can be switched from RBA to AI, but still not from AI to RBA.
-- **Scope**: the stores you can query match your Xnurta account (main / sub-account) permissions.
-- **History**: roughly the most recent 15 months of performance data and logs.
+- **Managed-group keyword lists**: when creating or editing an SP/SB managed group, you can reference existing keyword lists by ID for brand terms, competitor terms, target-harvest exclusions, and negative-targeting exclusions. The list-type fields for the two exclusions are read-only.
+- **Other limits**: managed-group schedules can be read and written for SP/SB only. Existing templates can be read and applied, but reusable template definitions can only be created or edited in the platform. RBA rules can be read but not edited through MCP. Action space can switch from RBA to AI, but not from AI to RBA.
+- **Scope**: OAuth and MCP Token use the same server URL. Visible tools and accessible stores depend on your Xnurta account permissions and what you grant to the connection.
+- **History**: queries can start up to 15 months back. See the [date-range limits](docs/installation.md#q-how-far-back-can-i-query) for per-request limits.
 - **Not real-time**: data freshness follows the Xnurta platform's update cadence; performance data is daily by default, with hourly granularity available for supported AMS queries.
 
 ---
