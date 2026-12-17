@@ -53,9 +53,10 @@ Advanced analyses built on the required query Skills — add as needed once thos
 
 ## Amazon DSP (`dsp`)
 
-A separate product over separate accounts: DSP advertisers, not Sponsored Ads stores. Reads need
-their own permission, `amazon_dsp:read`, which is **not granted at first authorization** - a token
-that reads Sponsored Ads may have no DSP access.
+A separate product over separate accounts: DSP advertisers, not Sponsored Ads stores. Each DSP tool
+needs its own scope - `get_dsp_perf` `amazon_dsp_performance_data:read`, `get_dsp_entity_metadata`
+`amazon_dsp_ads_configuration:read`, `get_dsp_operation_log` `amazon_dsp_ads_logs:read` - none of them
+**granted at first authorization**, so a token that reads Sponsored Ads may have no DSP access.
 
 - **Required (1)**: the DSP read Skill - install it when you use the DSP tools.
 - **Optional (0)**: none yet.
@@ -64,7 +65,7 @@ that reads Sponsored Ads may have no DSP access.
 
 | Skill | Version | MCP Tool | Scope | Purpose |
 |-------|---------|----------|-------|---------|
-| [xnurta-query-dsp](xnurta-query-dsp/) | 1.0.0 | `get_dsp_entity_metadata` / `get_dsp_perf` / `get_dsp_operation_log` | `amazon_dsp:read` | Read DSP advertisers, orders (DSP campaigns), line items, creatives, audiences, products, supply sources, placements and deals: current configuration, performance over a date range, and change history. One advertiser per call |
+| [xnurta-query-dsp](xnurta-query-dsp/) | 1.0.0 | `get_dsp_entity_metadata` / `get_dsp_perf` / `get_dsp_operation_log` | `amazon_dsp_ads_configuration:read` (configuration) / `amazon_dsp_performance_data:read` (performance) / `amazon_dsp_ads_logs:read` (change history) | Read DSP advertisers, orders (DSP campaigns), line items, creatives, audiences, products, supply sources, placements and deals: current configuration, performance over a date range, and change history. One advertiser per call |
 
 
 ## Versions

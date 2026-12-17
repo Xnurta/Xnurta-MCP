@@ -316,7 +316,7 @@ Required and optional are scoped to each **tool family**: install the Required S
 
 #### Amazon DSP
 
-**Required (1)** — install it when you use the DSP tools (needs `amazon_dsp:read`, a permission separate from Sponsored Ads):
+**Required (1)** — install it when you use the DSP tools (each DSP tool needs its own permission, separate from Sponsored Ads - `get_dsp_perf` needs `amazon_dsp_performance_data:read`, `get_dsp_entity_metadata` needs `amazon_dsp_ads_configuration:read` and `get_dsp_operation_log` needs `amazon_dsp_ads_logs:read`):
 
 - `xnurta-query-dsp` — read DSP advertisers, orders, line items, creatives, audiences, products, supply sources, placements and deals: configuration, performance and change history
 
