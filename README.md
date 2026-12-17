@@ -4,6 +4,8 @@ Bring Xnurta's advertising capabilities into your own AI agent (Claude, ChatGPT,
 
 Xnurta MCP supports data queries, AI managed-group management, SP/SB/SD campaign and ad group creation, portfolio creation, keyword-list and label management, and live Amazon Sponsored Ads editing. You can create SP, SB, or SD campaigns with ad groups, advertised products, targeting, and placement settings, or add new ad groups to an existing campaign of any type, and create portfolios; update campaign budgets, status, and SP bidding strategies; change portfolio membership, portfolio budgets and flight dates, and ad group state; and manage keywords, targets, promoted products, and negative targeting. Using a separate campaign-delete operation is not supported; archiving a campaign through a status update is supported.
 
+Xnurta MCP also reads **Amazon DSP** (read-only): advertisers, orders, line items, creatives, audiences, products, supply sources, placements and deals - their current configuration, performance over a date range, and change history. DSP access is a separate permission (`amazon_dsp:read`).
+
 ---
 
 ## What Xnurta MCP can do for you
@@ -25,6 +27,7 @@ Xnurta MCP supports data queries, AI managed-group management, SP/SB/SD campaign
 | **Entity configuration / metadata** | Campaigns, ad groups, targets, advertised products, ASINs, managed groups, product lines |
 | **Operation logs** | Human and AI action history, filterable by operator, action type, entity, and time window |
 | **AI managed-group management** | Create, edit, and delete SP, SB, and SD managed groups; update supported optimization targets, budgets, campaign membership, and AI action-space settings |
+| **Amazon DSP (read-only)** | Advertisers, orders (DSP campaigns), line items, creatives, audiences, products, supply sources, placements and deals: configuration, performance and change history. Needs `amazon_dsp:read`; DSP figures are reported beside Sponsored Ads, never combined with them |
 | **Ad entity management** | Create SP, SB, or SD campaigns and portfolios; update campaign budgets, status, SP bidding strategies, placement adjustments, and AMC audience bid adjustments; manage keyword and target status and bids; archive promoted products; create, copy, or update supported negative targeting |
 
 ---
@@ -70,9 +73,11 @@ See the [Installation Guide](docs/installation.md#option-1--one-message-setup-re
 
 ## Skills
 
-MCP Tools determine *what data the AI can get*; Skills determine *how well the AI uses it*. Official Skills come in two tiers — required, and optional (tool Skills plus analysis playbooks):
+MCP Tools determine *what data the AI can get*; Skills determine *how well the AI uses it*. Each Skill belongs to a **tool family** - Sponsored Ads or Amazon DSP - and **Required / Optional is scoped to that family**: install the Required Skills of the families you actually use.
 
 Use the **Xnurta Skill Hub official name** to find a Skill in the Hub, and the **GitHub Skill ID** to install it from this repository.
+
+### Sponsored Ads
 
 **Required (8)** — core query, managed-group management, SP campaign creation, and ad-editing capabilities:
 
@@ -112,9 +117,19 @@ Use the **Xnurta Skill Hub official name** to find a Skill in the Hub, and the *
 | Promo Adjustment Reset | [xnurta-promo-reset](skills/xnurta-promo-reset/) | Promotion reset: recover human changes and pre-promotion values, then restore them all at once or stage the reset by post-promotion performance with preview and read-back |
 | AI Managed Group Diagnosis | [xnurta-ai-managed-audit](skills/xnurta-ai-managed-audit/) | AI managed-group diagnosis: grade the campaigns in a managed group against a configurable success standard, deterministically, and give per-group configuration recommendations |
 
+### Amazon DSP
+
+A separate product over separate accounts: DSP advertisers, not Sponsored Ads stores. DSP reads need their own permission, `amazon_dsp:read`, so a connection that reads Sponsored Ads may have no DSP access.
+
+**Required (1)** — install it when you use the DSP tools:
+
+| Xnurta Skill Hub official name | GitHub Skill ID | MCP Tool | Purpose |
+|-------------------------------|-------|----------|---------|
+| Amazon DSP Ads Query Tool | [xnurta-query-dsp](skills/xnurta-query-dsp/) | `get_dsp_entity_metadata` / `get_dsp_perf` / `get_dsp_operation_log` | Read DSP advertisers, orders (DSP campaigns), line items, creatives, audiences, products, supply sources, placements and deals: current configuration, performance over a date range, and change history. One advertiser per call |
+
 **How to install** (either way):
 
-- **Agents that can act on their own** (Claude Code / Codex / Cursor, etc.): point the AI at the [`skills/`](skills/) directory and say "install the 8 required Skills"; add optional Skills as needed.
+- **Agents that can act on their own** (Claude Code / Codex / Cursor, etc.): point the AI at the [`skills/`](skills/) directory and say "install the required Skills" for the families you use (8 for Sponsored Ads, 1 for Amazon DSP); add optional Skills as needed.
 - **Chat / UI-based assistants** (Claude web or desktop app, etc.): Settings → Skills → upload, one by one.
 
 Per-skill versions are in [skills/manifest.json](skills/manifest.json); version history is in [CHANGELOG.md](CHANGELOG.md).
@@ -133,6 +148,7 @@ Per-skill versions are in [skills/manifest.json](skills/manifest.json); version 
 - "Change this managed group's target ACOS to 25%. Show the old and new values before applying it."
 - "Change this campaign's daily budget to $100. Show me the campaign, current budget, and new budget before applying it."
 - "Pause these keywords after confirming their store, campaign, and ad group."
+- "Last month's DSP spend by order for this advertiser, with the platform, audience and agency fees broken out."
 
 **Prompting tips**: be explicit about time range, dimensions, metrics, sorting, and top N; name the store; one intent per question — split complex asks into smaller ones.
 
@@ -144,6 +160,7 @@ Per-skill versions are in [skills/manifest.json](skills/manifest.json); version 
 - **Write scope**: the current version manages AI managed groups, creates SP/SB/SD campaigns and portfolios, and edits supported ad entities. Campaign budget, status, SP bidding strategy, placement adjustments, and AMC audience bid adjustments can be edited, including archiving through a status update. Using a separate campaign-delete operation is not supported.
 - **Managed-group keyword lists**: when creating or editing an SP/SB managed group, you can reference existing keyword lists by ID for brand terms, competitor terms, target-harvest exclusions, and negative-targeting exclusions. The list-type fields for the two exclusions are read-only.
 - **Other limits**: managed-group schedules can be read and written for SP/SB only. Existing templates can be read and applied, but reusable template definitions can only be created or edited in the platform. RBA rules can be read but not edited through MCP. Action space can switch from RBA to AI, but not from AI to RBA.
+- **Amazon DSP is read-only**: DSP configuration, performance and change history can be read, one advertiser per call; nothing in DSP can be changed through MCP. DSP needs the `amazon_dsp:read` permission, and DSP figures are never added into Sponsored Ads totals, ACOS or ROAS.
 - **Scope**: OAuth and MCP Token use the same server URL. Visible tools and accessible stores depend on your Xnurta account permissions and what you grant to the connection.
 - **History**: queries can start up to 15 months back. See the [date-range limits](docs/installation.md#q-how-far-back-can-i-query) for per-request limits.
 - **Not real-time**: data freshness follows the Xnurta platform's update cadence; performance data is daily by default, with hourly granularity available for supported AMS queries.

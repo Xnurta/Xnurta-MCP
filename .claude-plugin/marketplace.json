@@ -1,16 +1,16 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
   "name": "xnurta",
-  "version": "1.4.3",
-  "description": "Xnurta plugin marketplace — Amazon Sponsored Ads intelligence for AI agents",
+  "version": "1.5.0",
+  "description": "Xnurta plugin marketplace — Amazon Sponsored Ads and DSP intelligence for AI agents",
   "owner": {
     "name": "Xnurta"
   },
   "plugins": [
     {
       "name": "xnurta-mcp",
-      "version": "1.4.3",
-      "description": "Amazon Sponsored Ads intelligence for AI agents: query advertising data, manage AI managed groups, create SP/SB/SD campaigns and portfolios, and edit supported live ad entities via Xnurta MCP.",
+      "version": "1.5.0",
+      "description": "Amazon Sponsored Ads intelligence for AI agents: query advertising data, manage AI managed groups, create SP/SB/SD campaigns and portfolios, and edit supported live ad entities via Xnurta MCP. Also reads Amazon DSP (read-only).",
       "author": {
         "name": "Xnurta"
       },

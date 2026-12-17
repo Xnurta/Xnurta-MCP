@@ -278,6 +278,10 @@ If you are searching in Xnurta Skill Hub, use the **Xnurta Skill Hub official na
 
 Install from a checkout or ZIP and copy the **entire Skill directory recursively**. Do not fetch just `SKILL.md`. Verify that the installed version contains every file from the selected source directory, including nested `references/` and, for any Skill that ships them, `scripts/`. For these MCP-only Skills, explicitly check `xnurta-sqp-insight/references/data-sources.md` and `xnurta-category-scorecard/references/data-contract.md`. Replace the installed directory as a unit on upgrade so old scripts and instructions do not remain active. If any required file is missing, report an incomplete installation and reinstall the complete directory; a successful MCP connection is not successful Skill installation.
 
+Required and optional are scoped to each **tool family**: install the Required Skills of the families you use.
+
+#### Sponsored Ads
+
 **Required (8)** — covering core queries, managed-group management, SP campaign creation, and ad editing:
 
 - `xnurta-query-ads-performance` — ad performance queries
@@ -310,9 +314,15 @@ Install from a checkout or ZIP and copy the **entire Skill directory recursively
 - `xnurta-promo-reset` — post-promotion configuration reset
 - `xnurta-ai-managed-audit` — AI managed-group diagnosis against a configurable success standard
 
+#### Amazon DSP
+
+**Required (1)** — install it when you use the DSP tools (needs `amazon_dsp:read`, a permission separate from Sponsored Ads):
+
+- `xnurta-query-dsp` — read DSP advertisers, orders, line items, creatives, audiences, products, supply sources, placements and deals: configuration, performance and change history
+
 Pick the installation route that matches your assistant:
 
-- **Agents that can act on their own** (Claude Code, ChatGPT Codex, Cursor, etc.): point the AI at the skill directories and say "install the 8 required Skills"; add optional Skills as needed.
+- **Agents that can act on their own** (Claude Code, ChatGPT Codex, Cursor, etc.): point the AI at the skill directories and say "install the required Skills" for the families you use (8 for Sponsored Ads, 1 for Amazon DSP); add optional Skills as needed.
 - **Chat / UI-based assistants** (Claude web or desktop app, etc.): add them manually in each client's settings (in Claude, for example: Settings → Skills → upload, one by one).
 
 ---
