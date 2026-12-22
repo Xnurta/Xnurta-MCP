@@ -12,7 +12,7 @@ description: >-
   diagnosis (use xnurta-product-diagnosis), and never for applying changes (use
   xnurta-edit-ai-group / xnurta-edit-ads).
 metadata:
-  version: 1.1.0
+  version: 1.1.1
 ---
 
 # AI Managed-Group Audit
@@ -165,7 +165,7 @@ POP score, are the managed groups doing their job, grade them against our succes
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `profileIds` | array[long] | No | — | Resolved the same way as in the base skills |
+| `profileIds` | array[string] | No | — | Resolved the same way as in the base skills |
 | `dateStart` / `dateEnd` | string (`YYYY-MM-DD`) | No | Previous full calendar month | The current period |
 | `compareStart` / `compareEnd` | string | No | Equal-length period immediately before | The comparison period |
 | `criteria` | string | No | — | Built-in template name, or a path to a customer YAML (which may `extends` a template and carry only its deltas). **No default** — see below |

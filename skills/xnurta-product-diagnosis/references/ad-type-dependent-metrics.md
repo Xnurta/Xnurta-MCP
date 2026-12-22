@@ -117,11 +117,10 @@ inflated. See the cross-entity join rules in `SKILL.md`.
 
 ## Dimension-level restriction
 
-### `productAd` - SP (`sponsoredProducts`) only
+### `productAd` - SP and SD together
 
-The promoted-product dimension exists for Sponsored Products alone. When selecting or filtering
-on a `productAd.*` field, filter `campaignType` to `sponsoredProducts` as well, or the query
-spans ad types where the dimension has no meaning.
+`factEntity: productAd` returns promoted products from both SP and SD. For SP only, filter
+`p.campaignType_` to `sponsoredProducts`.
 
 ---
 

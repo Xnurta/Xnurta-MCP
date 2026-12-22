@@ -14,7 +14,7 @@ description: >-
   before the event (use xnurta-promo-prep), not for restoring afterwards (use
   xnurta-promo-reset), and not for ordinary days (use xnurta-edit-ads / ad-hoc analysis).
 metadata:
-  version: 1.1.0
+  version: 1.1.1
 ---
 
 # Promo Monitor
