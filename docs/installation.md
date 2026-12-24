@@ -297,7 +297,7 @@ Required and optional are scoped to each **tool family**: install the Required S
 
 - `xnurta-manage-keyword-list` — keyword lists that campaigns, ad groups and managed groups reference by id (`amazon_sa_keywords_list:write`)
 - `xnurta-manage-sa-labels` — labels on campaigns, keywords and ASINs: search, create, edit, move, delete, attach and detach (`amazon_sa_label:write`)
-- `xnurta-query-market-data` — market search performance uses `sqp:read`, ABA rankings use `amazon_sa_performance_data:read`, and brand peer benchmarks use `benchmark:read`. Each tool can be used independently when authorized.
+- `xnurta-query-market-data` — market search performance uses `sqp:read`, ABA rankings use `amazon_sa_performance_data:read`, brand peer benchmarks use `benchmark:read`, and Market Insight reports (share of voice and page rank) use `market_insight:read`. Each tool can be used independently when authorized.
 
 **Optional (12)** — advanced analysis and operational playbooks; add as needed after the required ones (under [`skills/`](../skills/)):
 

@@ -2,6 +2,17 @@
 
 This file tracks version changes for Xnurta MCP Skills and the accompanying documentation.
 
+## [Unreleased]
+
+### Added
+
+- **Market Insight: `xnurta-query-market-data` `1.1.1` -> `1.2.0`** - the Skill now covers `get_market_insight` (permission `market_insight:read`, no menu permission): share of voice, page rank and result counts by brand, ASIN and keyword, read from the Market Insight reports the user can see. New reference `references/market-insight.md`: the ten operations and which take a dimension, finding the report first (pass `reportVersions: [1, 2]` to include legacy reports; a lookup by name searches current-version reports only), the query fields, sorting and paging, quota, and the error messages.
+- **Which source answers which question** (`xnurta-query-market-data`): share of voice and page rank come from Market Insight; impression, click, cart and purchase share from SQP; search frequency rank and top-3 clicked ASINs from ABA; spend and Top-of-search impression share from ad performance. Two pairs look alike and are different numbers - Market Insight share of voice vs SQP impression share, and Market Insight top-of-search share of voice vs the ads Top-of-search impression share. Report them side by side; never substitute one for the other.
+
+### Changed
+
+- **Tool availability in `xnurta-query-market-data`**: the four tools sit behind four scopes, so the Skill checks for the tool the question needs rather than for `get_ads_perf`. A tool missing from `capabilities` is reported as unavailable on this connection, with the scope it needs named but not asserted as the cause.
+
 ## [1.5.0] - 2026-12-17
 
 ### Added

@@ -149,21 +149,23 @@
     },
     {
       "name": "xnurta-query-market-data",
-      "version": "1.1.1",
+      "version": "1.2.0",
       "toolFamily": "sa",
       "required": false,
       "mcp_tools": [
         "get_market_search_perf",
         "get_aba_search_term_rank",
-        "get_peer_benchmark"
+        "get_peer_benchmark",
+        "get_market_insight"
       ],
       "scopes": [
         "sqp:read",
         "amazon_sa_performance_data:read",
-        "benchmark:read"
+        "benchmark:read",
+        "market_insight:read"
       ],
       "path": "xnurta-query-market-data",
-      "description": "Query Amazon market and peer data outside the account: SQP / ABA search-term demand, share and top-3 ASINs via get_market_search_perf, ABA rank and top-3 of named terms without SQP access via get_aba_search_term_rank, and Sponsored Ads brand peer benchmarks (P25 / P50 / P75 by brand, category, ad product and goal) via get_peer_benchmark. Weekly search data; benchmarks weekly or monthly. One store per call, never joined to ad data."
+      "description": "Query Amazon market and peer data outside the account: SQP / ABA search-term demand, share and top-3 ASINs via get_market_search_perf, ABA rank and top-3 of named terms without SQP access via get_aba_search_term_rank, Sponsored Ads brand peer benchmarks (P25 / P50 / P75 by brand, category, ad product and goal) via get_peer_benchmark, and Market Insight reports (share of voice and rank on the search results page by brand, ASIN or keyword, report settings, quota) via get_market_insight. Weekly search data; benchmarks weekly or monthly; one store per call. Market Insight reads existing reports by ID. Never joined to ad data."
     },
     {
       "name": "xnurta-weekly-ads-report",

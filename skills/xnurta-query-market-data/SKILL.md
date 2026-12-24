@@ -1,34 +1,39 @@
 ---
 name: xnurta-query-market-data
 description: >-
-  Query Amazon SQP / ABA market search-term demand, own-store share and top-3 clicked ASINs via
-  get_market_search_perf, ABA rank and top-3 clicked ASINs of named terms without SQP access via
-  get_aba_search_term_rank, or Sponsored Ads brand peer benchmarks (P25 / P50 / P75) via
-  get_peer_benchmark. Use for named-term search volume and share, competitor click candidates,
-  or whether ACOS / ROAS differs from peers. SQP is weekly; benchmarks are weekly or monthly.
-  One authorized store per call. This skill evaluates supplied terms; it cannot discover
-  unnamed market terms. For the store's own ad metrics use xnurta-query-ads-performance;
+  Query market data outside the store's own ads: SQP / ABA search-term demand,
+  own-store share and top-3 clicked ASINs via get_market_search_perf; ABA rank and top-3 of named
+  terms without SQP access via get_aba_search_term_rank; brand peer benchmarks
+  (P25 / P50 / P75) via get_peer_benchmark; Market Insight share of voice (SOV) and rank on the
+  search results page by brand, ASIN or keyword, with report settings and quota, via
+  get_market_insight. Use for named-term search volume and share, competitor click candidates,
+  whether ACOS / ROAS differs from peers, or who holds the results page.
+  SQP / ABA are weekly, benchmarks weekly or monthly, one store per call; Market Insight reads
+  reports. It cannot discover unnamed terms or create reports.
+  For the store's own ad metrics use xnurta-query-ads-performance;
   for campaign settings use xnurta-query-entity-metadata.
   For targeted SQP diagnosis use xnurta-sqp-insight;
-  for performance and peer ranges in a specified category use xnurta-category-scorecard.
+  for performance and peer ranges in one category use xnurta-category-scorecard.
 metadata:
-  version: 1.1.1
+  version: 1.2.0
 ---
 
 # Query Market and Peer Data
 
-Three read tools answering two kinds of questions. All are **single-store and outside your own
-ad data** - none joins to campaigns, and **none has a daily grain**.
+Four read tools answering three kinds of questions. All are **outside your own ad data** - none
+joins to campaigns. The first three are **single-store and have no daily grain**:
 `get_market_search_perf` and `get_aba_search_term_rank` are weekly only; `get_peer_benchmark`
-takes `WEEK` (default) or `MONTH`.
+takes `WEEK` (default) or `MONTH`. `get_market_insight` works differently: it reads the tenant's
+Market Insight reports by report ID, at the grain each report was scheduled for.
 
 | Tool | Answers | Reference |
 |---|---|---|
 | `get_market_search_perf` | How big is the demand for a term, how much of it do we get, who else is taking it | [`references/sqp-aba.md`](references/sqp-aba.md) |
 | `get_aba_search_term_rank` | What is the ABA rank of named terms and which three ASINs get the clicks, without SQP permission or for a Vendor profile | [`references/sqp-aba.md`](references/sqp-aba.md), "ABA without SQP" |
 | `get_peer_benchmark` | Are our numbers good or bad compared with similar brands | [`references/peer-benchmark.md`](references/peer-benchmark.md) |
+| `get_market_insight` | Who holds the search results page for a keyword: share of voice (SOV) and rank by brand, ASIN or keyword; report settings and quota | [`references/market-insight.md`](references/market-insight.md) |
 
-Call `get_user_authorized_context` first. All three tools take **exactly one** authorized profile. Its response also lists `capabilities` - the tools **this connection can actually see**; a tool missing from that list is unavailable here, so say so instead of calling it and relaying the error. Its `intentRoutes` entries are templates with `<...>` placeholders, not calls to submit as they are - unlike `meta.actions`.
+Call `get_user_authorized_context` first. The SQP / ABA and benchmark tools take **exactly one** authorized profile; `get_market_insight` has no top-level profile and names a report instead (see its reference). Its response also lists `capabilities` - the tools **this connection can actually see**; a tool missing from that list is unavailable here, so say so instead of calling it and relaying the error. Its `intentRoutes` entries are templates with `<...>` placeholders, not calls to submit as they are - unlike `meta.actions`.
 For Benchmark, pass `profileId` as a decimal string (`"4404871489220462"`; a JSON number is rejected). An array of strings is accepted when every entry
 is that same authorized ID. Start at `page: 1` with `pageSize` from 1 to 10,000 (default 1,000).
 While `meta.hasNextPage` is true, increment only `page` to read the remaining rows.
@@ -43,9 +48,9 @@ one page. Only `offset` changes between calls. If the note says the query also h
 even the last page is not the full result. Details in
 [`references/sqp-aba.md`](references/sqp-aba.md), "Paging".
 
-**`get_market_search_perf` and `get_peer_benchmark` sit behind their own permissions, and
-neither is the ads-performance one.** A token that reads ad performance cannot necessarily read
-either of these, so a permission failure here is an authorization gap, not a bad query - name the
+**`get_market_search_perf`, `get_peer_benchmark` and `get_market_insight` sit behind their own
+permissions, and none is the ads-performance one.** A token that reads ad performance cannot
+necessarily read any of these, so a permission failure here is an authorization gap, not a bad query - name the
 missing one instead of retrying. A `service_unavailable` error whose text says to retry the same
 request is not a permission failure: repeat the call with the same `offset`. `get_aba_search_term_rank` is the exception: it uses the
 ads-performance scope and has no menu permission.
@@ -55,9 +60,29 @@ ads-performance scope and has no menu permission.
 | `get_market_search_perf` | `sqp:read` | `MCP_tool_SQP_ABA` |
 | `get_aba_search_term_rank` | `amazon_sa_performance_data:read` | none |
 | `get_peer_benchmark` | `benchmark:read` | `MCP_tool_benchmark` |
+| `get_market_insight` | `market_insight:read` | none |
 
-Each of the `sqp:read` and `benchmark:read` scopes unlocks only its own tool, and a token issued
-before these scopes existed has neither - it has to be re-authorized.
+Each of the `sqp:read`, `benchmark:read` and `market_insight:read` scopes unlocks only its own
+tool, and a token issued before a scope existed does not have it - it has to be re-authorized.
+`get_market_insight` is also absent from a deployment that has no Market Insight service
+connected; then no token can reach it, so say Market Insight is not available here.
+
+**In this skill, look for the tool the question needs - not for `get_ads_perf`.** The four
+tools sit behind four different scopes, so a connection can see `get_market_insight` without
+`get_ads_perf`, or the other way round. Read the next section with that in mind:
+
+- Where it says `get_ads_perf`, use the tool this question needs: `get_market_insight` for a
+  Market Insight question, `get_market_search_perf` for SQP, and so on. A Market Insight
+  question is not blocked by `get_ads_perf` being absent.
+- Check that tool against `capabilities` from `get_user_authorized_context`. Missing from
+  `capabilities`: the tool is unavailable on this connection. The required scope may be
+  missing, or the feature may be switched off or not connected on this deployment - the list
+  does not say which. Name the required scope (table above) without asserting it is the cause,
+  and do what the listed tools can do. Listed there but not in your tool list: the tool list is
+  out of date - reload the connector or start a new session.
+- Ask for a reconnect (step 4 below) only when `get_user_authorized_context` is not available
+  either.
+- `get_ads_perf` matters here only when the answer also needs the store's own ad performance.
 
 <!-- shared:tool-availability -->
 ## If the Xnurta MCP tools are not in your tool list
@@ -74,6 +99,26 @@ If `get_ads_perf` is there but another tool this skill needs is not, the connect
 
 ## Pick the tool from the question, not from the data source
 
+| The user asks about | Source | Tool |
+|---|---|---|
+| Share of the search results page (share of voice, SOV), page rank, top-of-search SOV | Market Insight: the results page as crawled for a report | `get_market_insight` |
+| Search volume; impression, click, add-to-cart and purchase share of a search term | SQP: Amazon's report for the store | `get_market_search_perf` |
+| Search frequency rank, the three most-clicked ASINs | ABA | `get_market_search_perf`, or `get_aba_search_term_rank` without SQP |
+| Spend, top-of-search impression share (`TopOfSearchIS`) | the store's ad performance | `get_ads_perf` (`xnurta-query-ads-performance`) |
+| Peers' ACOS / ROAS range | brand peer benchmark | `get_peer_benchmark` |
+
+**Two pairs sound alike and are different numbers.** Name the source each time, put them side by
+side when both are wanted, and never use one in place of the other:
+
+- Market Insight **SOV** and SQP **impression share**. SOV is read off the crawled results page
+  and covers every brand on it; impression share is what Amazon reports for the store's own ASINs.
+- Market Insight **top-of-search SOV** and the ads **top-of-search impression share**. The first
+  is page presence for any brand; the second is a figure Amazon reports for the store's own
+  campaigns.
+
+If the source the user needs is unavailable (no report covers the keyword, a missing scope), say
+so. Do not answer a share-of-voice question with SQP share, or the other way round.
+
 - "How many people search X" / "what share do we have" / "which terms should we add" /
   "who is taking the clicks" -> `get_market_search_perf`
 - "What is the ABA rank of these terms" / "which ASINs get the clicks on this term", and the
@@ -81,6 +126,8 @@ If `get_ads_perf` is there but another tool this skill needs is not, the connect
   store's SQP rows -> `get_aba_search_term_rank`
 - "Is 30% ACOS high" / "what target should I set" / "how do we compare with the industry" /
   "did peers move too" -> `get_peer_benchmark`
+- "What is our share of voice on X" / "who is on page one" / "where do we rank for this keyword" /
+  "which Market Insight reports do we have" / "how much quota is left" -> `get_market_insight`
 - "Why did spend drop" -> usually **both**: the account tells you what changed, the market
   tells you whether it changed for everyone.
 
@@ -88,7 +135,10 @@ Many real questions need the account first. Find the terms, campaigns or categor
 asking about with `get_ads_perf` / `get_entity_metadata`, then bring only those here. Pulling
 the whole market and filtering afterwards is slow and runs to many pages.
 
-## What both tools share
+## What the SQP / ABA and benchmark tools share
+
+This section does not apply to `get_market_insight`: it is not single-store, not weekly-only and
+has no week alignment. Its rules are in [`references/market-insight.md`](references/market-insight.md).
 
 **Weeks run Sunday to Saturday.** On `get_market_search_perf`, `dateStart` is aligned **back**
 to its Sunday and `dateEnd` **forward** to its Saturday, so the window you get is wider than the
@@ -176,7 +226,8 @@ Do not redo these in post-processing - doing them twice is the failure mode.
 | Low-sample flagging | Read the `*LowSample` flags instead of applying your own thresholds |
 
 Both tools return a `meta.hint` carrying the rules that apply to that specific response. Read
-it and carry its restrictions into the answer.
+it and carry its restrictions into the answer. `get_market_insight` returns the report data
+with no `meta.hint`; its rules are in the reference.
 
 ## Say what the numbers cannot support
 
@@ -190,8 +241,10 @@ These are the claims that go wrong most often:
 3. **Peer benchmarks are per brand, not per category**, and there is no campaign-level
    benchmark. See the Benchmark reference before judging a single campaign - the default
    answer there is "do not use it".
-4. **Share here is share of a search term**, not share of voice on a placement. If the user
-   asked about share of voice, say which one you are giving them.
+4. **SQP share is share of a search term's shopper activity; share of voice is share of the
+   results page.** They come from different tools (`get_market_search_perf` and
+   `get_market_insight`). When the user says "share" without saying which, say which one you
+   are giving them.
 5. **The term list is capped.** SQP keeps at most 100 search terms per ASIN per week, so any
    "all our terms" list is really "the top 100 per ASIN" - say so when listing.
 
@@ -203,3 +256,5 @@ These are the claims that go wrong most often:
    those four decide which peer group the numbers came from.
 4. Keep ad data and market data visibly separate in the answer; do not present a combined
    figure that no single source produced.
+5. For Market Insight, name the report (ID, name, marketplace), the date window, the metric and
+   whether it is weighted.
