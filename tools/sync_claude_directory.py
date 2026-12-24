@@ -12,9 +12,11 @@ Usage:
 """
 import argparse
 import filecmp
+import json
 import re
 import shutil
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -29,6 +31,10 @@ COPIES = [
 ]
 # Files in DEST that are not copied from ROOT.
 OWN_FILES = {"README.md"}
+# Skills left out of the submitted folder. xnurta-ai-managed-audit ships a
+# Python reference implementation, which the directory accepts only from
+# Verified organizations. The skill stays in the repository root.
+EXCLUDED_SKILLS = {"xnurta-ai-managed-audit"}
 
 ALLOWED_SUFFIXES = {".md", ".txt", ".json", ".yaml", ".yml",
                     ".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico"}
@@ -41,9 +47,10 @@ CREDENTIAL_PATTERNS = [
 ]
 
 
-def copy_all() -> None:
+def build(dest: Path) -> None:
+    """Write the submitted folder's copied content into dest."""
     for src_rel, dst_rel in COPIES:
-        src, dst = ROOT / src_rel, DEST / dst_rel
+        src, dst = ROOT / src_rel, dest / dst_rel
         if dst.exists():
             shutil.rmtree(dst) if dst.is_dir() else dst.unlink()
         dst.parent.mkdir(parents=True, exist_ok=True)
@@ -51,6 +58,35 @@ def copy_all() -> None:
             shutil.copytree(src, dst)
         else:
             shutil.copy2(src, dst)
+    drop_excluded_skills(dest / "skills")
+
+
+def drop_excluded_skills(skills: Path) -> None:
+    """Remove EXCLUDED_SKILLS and every mention of them from the copy."""
+    for name in EXCLUDED_SKILLS:
+        if (skills / name).exists():
+            shutil.rmtree(skills / name)
+
+    manifest_path = skills / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["skills"] = [x for x in manifest["skills"] if x["name"] not in EXCLUDED_SKILLS]
+    manifest_path.write_text(
+        json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+
+    for path in sorted(skills.rglob("*.md")):
+        text = path.read_text(encoding="utf-8")
+        if not any(name in text for name in EXCLUDED_SKILLS):
+            continue
+        lines = [ln for ln in text.split("\n") if not any(name in ln for name in EXCLUDED_SKILLS)]
+        # A directory tree whose last entry was removed needs a new last branch.
+        for k in range(len(lines) - 1):
+            if lines[k].startswith("├── ") and lines[k + 1].strip() == "```":
+                lines[k] = "└── " + lines[k][len("├── "):]
+        path.write_text("\n".join(lines), encoding="utf-8", newline="\n")
+
+
+def copy_all() -> None:
+    build(DEST)
     # Remove anything in DEST that no longer comes from ROOT.
     expected = {Path(d).parts[0] for _, d in COPIES} | OWN_FILES
     for item in DEST.iterdir():
@@ -60,21 +96,23 @@ def copy_all() -> None:
 
 def out_of_date() -> list:
     stale = []
-    for src_rel, dst_rel in COPIES:
-        src, dst = ROOT / src_rel, DEST / dst_rel
-        if not dst.exists():
-            stale.append(dst_rel)
-        elif src.is_dir():
-            cmp = filecmp.dircmp(src, dst)
-            stack = [cmp]
-            while stack:
-                c = stack.pop()
-                if c.left_only or c.right_only or c.diff_files or c.funny_files:
-                    stale.append(dst_rel)
-                    break
-                stack.extend(c.subdirs.values())
-        elif not filecmp.cmp(src, dst, shallow=False):
-            stale.append(dst_rel)
+    with tempfile.TemporaryDirectory() as tmp:
+        fresh = Path(tmp)
+        build(fresh)
+        for _, dst_rel in COPIES:
+            src, dst = fresh / dst_rel, DEST / dst_rel
+            if not dst.exists():
+                stale.append(dst_rel)
+            elif src.is_dir():
+                stack = [filecmp.dircmp(src, dst)]
+                while stack:
+                    c = stack.pop()
+                    if c.left_only or c.right_only or c.diff_files or c.funny_files:
+                        stale.append(dst_rel)
+                        break
+                    stack.extend(c.subdirs.values())
+            elif not filecmp.cmp(src, dst, shallow=False):
+                stale.append(dst_rel)
     return stale
 
 

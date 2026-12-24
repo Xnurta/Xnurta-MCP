@@ -388,24 +388,6 @@
       "description": "After a promotion, recover every human bid, budget, placement and managed-group change and its pre-promo value from the operation log, and restore it - all at once, or by post-promo performance (now, stepped down over days, or left to the customer), as the user chooses - or from the customer's own uploaded record of the pre-promo values - with preview, undo file and read-back."
     },
     {
-      "name": "xnurta-ai-managed-audit",
-      "version": "1.1.1",
-      "toolFamily": "sa",
-      "required": false,
-      "mcp_tools": [
-        "get_entity_metadata",
-        "get_ads_perf",
-        "get_operation_log"
-      ],
-      "scopes": [
-        "amazon_sa_ads_configuration:read",
-        "amazon_sa_performance_data:read",
-        "amazon_sa_ads_logs:read"
-      ],
-      "path": "xnurta-ai-managed-audit",
-      "description": "Audit AI managed groups against a configurable success standard: deterministic five-band grading, plus per-group configuration recommendations (split, objective, target ACOS, personality, action space)."
-    },
-    {
       "name": "xnurta-manage-sa-labels",
       "version": "1.0.2",
       "toolFamily": "sa",

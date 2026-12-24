@@ -107,7 +107,6 @@ Four habits that cost nothing:
 | Today so far, spend by hour, which hours convert | `xnurta-query-ads-performance` -> `references/example-hourly-ams.md` |
 | Why one ASIN or parent ASIN underperforms | `xnurta-asin-deep-dive` |
 | SQP / ABA search demand and share | `xnurta-sqp-insight`; raw data: `xnurta-query-market-data` |
-| Whether AI managed groups meet their targets | `xnurta-ai-managed-audit` |
 
 ## Output Language: Always Match the User, Never Hard-Code Chinese or English
 

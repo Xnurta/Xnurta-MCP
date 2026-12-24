@@ -49,7 +49,6 @@ Advanced analyses built on the required query Skills — add as needed once thos
 | [xnurta-promo-prep](xnurta-promo-prep/) | 1.1.1 | Promo prep: check stock against event demand, portfolio caps, campaigns already out of budget and managed-group schedules; size the push to the user's event budget; prepare role-matched dated schedules for eligible SP/SB managed groups (Promotion sales boost only for head groups the user confirms; others on Drive growth or kept on Optimize ROAS) and budget / bid / top-of-search raises for the rest, with a product-line summary, preview and change log |
 | [xnurta-promo-monitor](xnurta-promo-monitor/) | 1.1.1 | Promo monitor: on event days, read today's hourly pace and budget usage against a normal day, flag winners about to run out of budget, spend without orders, campaigns over the limit, low stock and today's pauses, and propose small capped moves for the user's current goal; answers "can I pause these targets" and "restocks next week - keep spending?" |
 | [xnurta-promo-reset](xnurta-promo-reset/) | 1.2.0 | Promo reset: find every bid, budget, placement and managed-group setting a person changed for a promotion and its pre-promo value from the operation log, restore all at once or, as the user chooses, suggest restore now / step down over days / customer decides from post-promo performance; or restore from the customer's own uploaded record; then apply with preview and read-back |
-| [xnurta-ai-managed-audit](xnurta-ai-managed-audit/) | 1.1.1 | AI managed-group audit: deterministic grading of managed campaigns against a configurable success standard, plus per-group configuration recommendations |
 
 ## Amazon DSP (`dsp`)
 
@@ -112,8 +111,7 @@ skills/
 ├── xnurta-category-scorecard/        # optional
 ├── xnurta-promo-prep/                # optional
 ├── xnurta-promo-monitor/             # optional
-├── xnurta-promo-reset/               # optional
-└── xnurta-ai-managed-audit/          # optional
+└── xnurta-promo-reset/               # optional
 ```
 
 Each Skill is a self-contained directory with a `SKILL.md` (name / description / metadata.version and methodology) and `references/` (field references, example queries, etc.).
