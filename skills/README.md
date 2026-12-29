@@ -9,14 +9,14 @@ who uses only one family installs only that family's Required Skills. The family
 ## Sponsored Ads (`sa`)
 
 - **Required (8)**: core query, managed-group management, and ad-editing capabilities — always install these when you use the Sponsored Ads tools.
-- **Optional (15)**: two tool-specific skills plus analysis playbooks for reports, product diagnosis, search terms, market data and promotions; install as needed.
+- **Optional (16)**: three tool-specific skills plus analysis playbooks for reports, product diagnosis, search terms, market data and promotions; install as needed.
 
 ### Required Skills
 
 | Skill | Version | MCP Tool | Scope | Purpose |
 |-------|---------|----------|-------|---------|
 | [xnurta-query-ads-performance](xnurta-query-ads-performance/) | 1.5.1 | `get_ads_perf`, `get_ads_report` | `amazon_sa_performance_data:read` | Query ad performance metrics: spend, ACOS, ROAS, trends, rankings, period comparison, hourly (AMS) and keyword × placement breakdowns, plus Vendor ASIN metric semantics (shipped/ordered, distributorView/sellingProgram) |
-| [xnurta-query-entity-metadata](xnurta-query-entity-metadata/) | 1.5.1 | `get_entity_metadata` | `amazon_sa_ads_configuration:read` | Query entity configuration and delivery status, campaign budget usage (remaining budget / budget status / capped time), category and brand targeting IDs, SB and SD creation entities, managed-group schedules, enabled campaign automation-rule types, and rule-mode rule configuration |
+| [xnurta-query-entity-metadata](xnurta-query-entity-metadata/) | 1.5.2 | `get_entity_metadata` | `amazon_sa_ads_configuration:read` | Query entity configuration and delivery status, campaign budget usage (remaining budget / budget status / capped time), category and brand targeting IDs, SB and SD creation entities, managed-group schedules, enabled campaign automation-rule types, and rule-mode rule configuration |
 | [xnurta-query-operation-log](xnurta-query-operation-log/) | 1.4.1 | `get_operation_log` | `amazon_sa_ads_logs:read` | Query operation logs: human and AI bid, budget, and status changes (including the timestamp timezone rules) |
 | [xnurta-create-ai-group](xnurta-create-ai-group/) | 1.3.1 | `create_sd_ai_managed_group` / `save_sp_sb_ai_managed_group` / `save_sp_sb_ai_group_schedule` / `get_ai_group_template` / `get_sp_sb_ai_personality_recommendation` | `amazon_sa_managed_group:write` | Create SP, SB, or SD AI managed groups, optionally from a platform template recommended by campaign purpose, and with an SP/SB schedule |
 | [xnurta-edit-ai-group](xnurta-edit-ai-group/) | 1.3.1 | `edit_sd_ai_managed_group` / `save_sp_sb_ai_managed_group` / `save_sp_sb_ai_group_schedule` / `get_ai_group_template` / `get_sp_sb_ai_personality_recommendation` | `amazon_sa_managed_group:write` | Edit one or multiple AI managed groups, apply templates (recommended by campaign purpose), manage SP/SB schedules |
@@ -29,7 +29,8 @@ who uses only one family installs only that family's Required Skills. The family
 | Skill | Version | MCP Tool | Scope | Purpose |
 |-------|---------|----------|-------|---------|
 | [xnurta-manage-keyword-list](xnurta-manage-keyword-list/) | 1.0.3 | `get_keyword_list` / `create_keyword_list` / `update_keyword_list` / `delete_keyword_list` | `amazon_sa_keywords_list:write` | Manage keyword lists: search, create, edit, share and delete; referenced by ID from campaigns, ad groups and managed groups |
-| [xnurta-manage-sa-labels](xnurta-manage-sa-labels/) | 1.0.2 | `query_labels` / `query_label_resources` / `save_labels` / `delete_labels` / `manage_label_resources` | `amazon_sa_label:write` | Manage labels on campaigns, keywords and ASINs: search and inspect, create manual / rule / automatic labels, edit, move, delete, and attach or detach resources |
+| [xnurta-manage-sa-labels](xnurta-manage-sa-labels/) | 1.0.3 | `query_labels` / `query_label_resources` / `save_labels` / `delete_labels` / `manage_label_resources` | `amazon_sa_label:write` | Manage labels on campaigns, keywords and ASINs: search and inspect, create manual / rule / automatic labels, edit, move, delete, and attach or detach resources |
+| [xnurta-manage-product-lines](xnurta-manage-product-lines/) | 1.0.1 | `query_product_lines` / `save_product_lines` / `delete_product_lines` / `manage_product_line_asins` | `amazon_sa_label:write` | Manage product lines (the two-level tree on the Product Lines page): list with children, ASIN counts, creator and updater; list a product line's ASINs; look up which lines hold given ASINs; create, rename, change shops and move lines; delete lines; add, remove, replace or clear the ASINs of a line. Writes run at once and cannot be undone |
 | [xnurta-query-market-data](xnurta-query-market-data/) | 1.2.0 | `get_market_search_perf` / `get_aba_search_term_rank` / `get_peer_benchmark` / `get_market_insight` | `sqp:read` (SQP / ABA) + `benchmark:read` (peer benchmark), each with its own menu permission; `get_aba_search_term_rank` only needs `amazon_sa_performance_data:read`; `market_insight:read` (Market Insight, no menu permission) | Weekly SQP / ABA demand, own share and top-3; ABA rank and top-3 of named terms without SQP access (Seller or Vendor); weekly or monthly brand peer benchmarks, single store per call. Market Insight reports: share of voice and rank on the search results page by brand, ASIN or keyword, report settings and quota |
 
 ### Optional Skills
@@ -65,7 +66,7 @@ needs its own scope - `get_dsp_perf` `amazon_dsp_performance_data:read`, `get_ds
 
 | Skill | Version | MCP Tool | Scope | Purpose |
 |-------|---------|----------|-------|---------|
-| [xnurta-query-dsp](xnurta-query-dsp/) | 1.0.1 | `get_dsp_entity_metadata` / `get_dsp_perf` / `get_dsp_operation_log` | `amazon_dsp_ads_configuration:read` (configuration) / `amazon_dsp_performance_data:read` (performance) / `amazon_dsp_ads_logs:read` (change history) | Read DSP advertisers, orders (DSP campaigns), line items, creatives, audiences, products, supply sources, placements and deals: current configuration, performance over a date range, and change history. One advertiser per call |
+| [xnurta-query-dsp](xnurta-query-dsp/) | 1.0.3 | `get_dsp_entity_metadata` / `get_dsp_perf` / `get_dsp_operation_log` | `amazon_dsp_ads_configuration:read` (configuration) / `amazon_dsp_performance_data:read` (performance) / `amazon_dsp_ads_logs:read` (change history) | Read DSP advertisers, orders (DSP campaigns), line items, creatives, audiences, products, supply sources, placements and deals: current configuration, performance over a date range, and change history. One advertiser per call |
 
 
 ## Versions
@@ -101,6 +102,7 @@ skills/
 ├── xnurta-create-campaign/           # required
 ├── xnurta-manage-keyword-list/       # optional
 ├── xnurta-manage-sa-labels/          # optional
+├── xnurta-manage-product-lines/      # optional
 ├── xnurta-query-market-data/         # optional
 ├── xnurta-weekly-ads-report/         # optional
 ├── xnurta-monthly-ads-report/        # optional

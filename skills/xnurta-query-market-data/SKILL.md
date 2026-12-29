@@ -67,34 +67,27 @@ tool, and a token issued before a scope existed does not have it - it has to be 
 `get_market_insight` is also absent from a deployment that has no Market Insight service
 connected; then no token can reach it, so say Market Insight is not available here.
 
-**In this skill, look for the tool the question needs - not for `get_ads_perf`.** The four
-tools sit behind four different scopes, so a connection can see `get_market_insight` without
-`get_ads_perf`, or the other way round. Read the next section with that in mind:
+**In this skill, look for the tool the question needs.** The four tools sit behind four
+different scopes, so a connection can see `get_market_insight` without `get_ads_perf`, or the
+other way round. The next section says how to check; two points are specific to this skill:
 
-- Where it says `get_ads_perf`, use the tool this question needs: `get_market_insight` for a
-  Market Insight question, `get_market_search_perf` for SQP, and so on. A Market Insight
-  question is not blocked by `get_ads_perf` being absent.
-- Check that tool against `capabilities` from `get_user_authorized_context`. Missing from
-  `capabilities`: the tool is unavailable on this connection. The required scope may be
-  missing, or the feature may be switched off or not connected on this deployment - the list
-  does not say which. Name the required scope (table above) without asserting it is the cause,
-  and do what the listed tools can do. Listed there but not in your tool list: the tool list is
-  out of date - reload the connector or start a new session.
-- Ask for a reconnect (step 4 below) only when `get_user_authorized_context` is not available
-  either.
+- When the tool is missing from `capabilities`, the required scope may be missing, or the
+  feature may be switched off or not connected on this deployment - the list does not say
+  which. Name the required scope (table above) without asserting it is the cause, and do what
+  the listed tools can do.
 - `get_ads_perf` matters here only when the answer also needs the store's own ad performance.
 
 <!-- shared:tool-availability -->
 ## If the Xnurta MCP tools are not in your tool list
 
-The tools come from the connected Xnurta MCP connector (server key `xnurta-ai-mcp`; a host may show them with a prefix, such as `mcp__xnurta-ai-mcp__get_ads_perf`).
+The tools come from the connected Xnurta MCP connector (server key `xnurta-ai-mcp`; a host may show them with a prefix, such as `mcp__xnurta-ai-mcp__get_user_authorized_context`).
 
-1. If `get_ads_perf` is not in your tool list, search the host's tool index for it **once**. A prefixed name counts as found.
-2. Still missing, or a call reports the tool as not found / not available: **stop**. Do not retry with other spellings or prefixes, and do not repeat the search.
-3. Do not work around it: do not read `mcp.json`, plugin folders or host MCP configuration (files or environment variables), do not write your own HTTP or MCP client, and do not set `Authorization` / Bearer / `MCP-Context` headers yourself. The connector injects the credentials.
-4. Ask the user to disconnect and reconnect the Xnurta MCP connector in their connector settings, then start a new session. Do not answer from memory, from earlier sessions or with estimates.
-
-If `get_ads_perf` is there but another tool this skill needs is not, the connector works: the token lacks that tool's scope or the feature is switched off. Name the missing capability and continue with what you have.
+1. Check **the tool this task needs**, not another tool standing in for it. Each tool sits behind its own scope, so a token can see some tools and not others: a task that only needs one tool is not blocked by a different tool being absent.
+2. If that tool is not in your tool list, search the host's tool index for it **once**. A prefixed name counts as found. Still missing, or a call reports the tool as not found / not available: do not retry with other spellings or prefixes, and do not repeat the search.
+3. Then look for `get_user_authorized_context` the same way. It needs no scope, so every connected token sees it:
+   - **It is there**: the connector works. Call it and read `capabilities`, the tools this connection can see. If the tool you need is not listed, the token lacks that tool's scope or the feature is switched off: name the missing tool and continue with what you have. If it is listed, your tool list is out of date: ask the user to reload the connector or start a new session. Do not ask the user to reconnect in either case.
+   - **It is missing too**: the connector is not connected. **Stop**, and ask the user to disconnect and reconnect the Xnurta MCP connector in their connector settings, then start a new session.
+4. Do not work around a missing tool: do not read `mcp.json`, plugin folders or host MCP configuration (files or environment variables), do not write your own HTTP or MCP client, and do not set `Authorization` / Bearer / `MCP-Context` headers yourself. The connector injects the credentials. Do not answer from memory, from earlier sessions or with estimates.
 <!-- /shared:tool-availability -->
 
 ## Pick the tool from the question, not from the data source

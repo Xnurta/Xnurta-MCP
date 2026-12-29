@@ -293,10 +293,11 @@ Required and optional are scoped to each **tool family**: install the Required S
 - `xnurta-edit-ads` — edit supported live campaign, keyword, target, promoted-product, and negative-targeting settings
 - `xnurta-create-campaign` — create SP, SB, or SD campaigns with ad groups, advertised products, targeting, negative targeting, placements, and optional AMC audiences; add ad groups to existing campaigns of any type; create portfolios
 
-**Optional tool Skills (3)** — extra MCP tools, each behind its own permission; add the ones the account is licensed for:
+**Optional tool Skills (4)** — extra MCP tools, each behind its own permission; add the ones the account is licensed for:
 
 - `xnurta-manage-keyword-list` — keyword lists that campaigns, ad groups and managed groups reference by id (`amazon_sa_keywords_list:write`)
 - `xnurta-manage-sa-labels` — labels on campaigns, keywords and ASINs: search, create, edit, move, delete, attach and detach (`amazon_sa_label:write`)
+- `xnurta-manage-product-lines` — product lines (the two-level tree on the Product Lines page): list, look up by ASIN, create, rename, move, delete, and add, remove, replace or clear a line's ASINs; writes run at once and cannot be undone (`amazon_sa_label:write`)
 - `xnurta-query-market-data` — market search performance uses `sqp:read`, ABA rankings use `amazon_sa_performance_data:read`, brand peer benchmarks use `benchmark:read`, and Market Insight reports (share of voice and page rank) use `market_insight:read`. Each tool can be used independently when authorized.
 
 **Optional (12)** — advanced analysis and operational playbooks; add as needed after the required ones (under [`skills/`](../skills/)):
@@ -366,7 +367,7 @@ It follows the Xnurta platform's update cadence — not second-level real-time.
 The available stores depend on your Xnurta account permissions and the scope granted through OAuth or the MCP Token. The final visible scope never exceeds your account permissions.
 
 **Q: Which write operations are supported?**
-Xnurta MCP supports creating, editing, and deleting AI managed groups; creating SP, SB, or SD campaigns and portfolios; managing keyword lists and labels; and editing campaign budgets, status, SP bidding strategies, placement adjustments, and AMC audience bid adjustments. It also supports keyword and target status and bids, promoted products, and supported negative targeting. Writes directly modify live configuration and take effect immediately, so verify the profile and object, confirm the exact change where required, and read back the result. Using a separate campaign-delete operation is not supported; archiving through a campaign status update is supported.
+Xnurta MCP supports creating, editing, and deleting AI managed groups; creating SP, SB, or SD campaigns and portfolios; managing keyword lists, labels and product lines; and editing campaign budgets, status, SP bidding strategies, placement adjustments, and AMC audience bid adjustments. It also supports keyword and target status and bids, promoted products, and supported negative targeting. Writes directly modify live configuration and take effect immediately, so verify the profile and object, confirm the exact change where required, and read back the result. Using a separate campaign-delete operation is not supported; archiving through a campaign status update is supported.
 
 **Q: Which managed-group settings can I manage through MCP?**
 When creating or editing an SP/SB managed group, you can reference existing keyword lists by ID for brand terms, competitor terms, target-harvest exclusions, and negative-targeting exclusions. The list-type fields for the two exclusions are read-only.
